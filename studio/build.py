@@ -542,6 +542,25 @@ h2{font-size:clamp(22px,3vw,38px);font-weight:400;letter-spacing:-0.03em;
 .reference-copy p{margin-top:16px;font-size:14px;line-height:1.7;color:var(--text-subtle);max-width:42ch}
 .reference-source{display:inline-block;margin-top:22px;font-size:12px;color:var(--text-strong);text-decoration:underline;text-underline-offset:4px}
 @media(max-width:820px){.reference-grid{grid-template-columns:1fr}.reference-media{aspect-ratio:1/1;max-width:680px}}
+/* portfolio paths + campaign materials */
+.portfolio-hub-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.portfolio-hub-card{display:flex;flex-direction:column;justify-content:space-between;min-height:250px;padding:clamp(20px,2.8vw,32px);background:var(--bg);color:inherit}
+.portfolio-hub-card:hover{background:var(--surface)}
+.portfolio-hub-card h3{margin:0;font-size:clamp(18px,1.8vw,25px);font-weight:400;letter-spacing:-.04em;line-height:1.2}
+.portfolio-hub-card p{margin:18px 0 28px;color:var(--text-muted);font-size:13px;line-height:1.75}
+.portfolio-hub-projects{display:flex;flex-wrap:wrap;gap:7px;font-size:11px;color:var(--text-faint)}
+.portfolio-hub-projects span{border-bottom:1px solid var(--line);padding-bottom:3px}
+.portfolio-hub-cta{margin-top:20px;font-size:12px;color:var(--text-strong);text-decoration:underline;text-underline-offset:4px}
+.campaign-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.campaign-card{display:flex;flex-direction:column;gap:16px;padding:clamp(24px,4vw,48px);background:var(--bg);color:inherit}
+.campaign-card:hover{background:var(--surface)}
+.campaign-card-label{font-size:11px;color:var(--text-faint);letter-spacing:.08em}
+.campaign-card h3{margin:0;font-size:clamp(26px,4vw,52px);font-weight:300;letter-spacing:-.06em;line-height:1.02}
+.campaign-card p{max-width:48ch;margin:0;color:var(--text-muted);font-size:14px;line-height:1.8}
+.campaign-projects{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:26px}
+.campaign-projects a{font-size:12px;color:var(--text-strong);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:960px){.portfolio-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.campaign-grid{grid-template-columns:1fr}.portfolio-hub-grid{grid-template-columns:1fr}}
 /* project brief */
 .brief-form{border-top:1px solid var(--line);padding-top:clamp(24px,3vw,36px)}
 .brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
@@ -637,6 +656,7 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
                      ("services", "nav_services"), ("faq", "nav_faq"),
                      ("brief", "nav_brief"), ("contact", "nav_contact")]
     )
+    nav += '<a href="#portfolio-paths">포트폴리오 유형</a><a href="#campaigns">캠페인</a>'
     nav += f'<a class="mailto" href="mailto:{esc(s["email"])}">{esc(s["email"])}</a>'
 
     lang_link = "".join(
@@ -742,6 +762,39 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
         case_cards.append(f'<a class="case-card" href="{esc(href)}"><div class="case-card-media">{media}</div><div class="case-card-body"><span class="case-card-label">{esc(c.get("label", "CASE STUDY"))}</span><h3>{esc(c.get("title", ""))}</h3><p>{esc(c.get("summary", ""))}</p><span class="case-card-link">상세 케이스스터디 ↗</span></div></a>')
     case_cards_html = "".join(case_cards)
     case_lead = f'<p class="lead">{esc(d["case_studies"]["lead"])}</p>' if d.get("case_studies", {}).get("lead") else ""
+
+    project_labels = {}
+    for project in d["work"]["items"]:
+        if project.get("slug"):
+            project_labels[project["slug"]] = project.get("display_title") or (f'{project["client"]} — {project["name"]}' if project.get("name") else project["client"])
+
+    hub_data = d.get("portfolio_hub", {})
+    hub_cards = []
+    for hub in hub_data.get("items", []):
+        project_links = []
+        for slug in hub.get("projects", []):
+            if slug in project_labels:
+                project_links.append(f'<span>{esc(project_labels[slug])}</span>')
+        hub_cards.append(
+            f'<article class="portfolio-hub-card"><div><h3>{esc(hub.get("title", ""))}</h3>'
+            f'<p>{esc(hub.get("summary", ""))}</p></div><div><div class="portfolio-hub-projects">{"".join(project_links)}</div>'
+            f'<a class="portfolio-hub-cta" href="#brief">{esc(hub.get("cta", "관련 사례 보기"))} ↗</a></div></article>'
+        )
+    hub_cards_html = "".join(hub_cards)
+
+    campaign_data = d.get("campaigns", {})
+    campaign_cards = []
+    for campaign in campaign_data.get("items", []):
+        campaign_links = []
+        for slug in campaign.get("projects", []):
+            if slug in project_labels:
+                campaign_links.append(f'<a href="/projects/{esc(slug)}/">{esc(project_labels[slug])} ↗</a>')
+        campaign_cards.append(
+            f'<article class="campaign-card"><span class="campaign-card-label">{esc(campaign.get("label", "CAMPAIGN"))}</span>'
+            f'<h3>{esc(campaign.get("title", ""))}</h3><p>{esc(campaign.get("summary", ""))}</p>'
+            f'<div class="campaign-projects">{"".join(campaign_links)}<a href="#brief">{esc(campaign.get("cta", "문의 시작하기"))} ↗</a></div></article>'
+        )
+    campaign_cards_html = "".join(campaign_cards)
 
     references_data = d.get("references", {})
     reference_cards = []
@@ -948,6 +1001,28 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
         {case_lead}
       </div>
       <div class="case-grid">{case_cards_html}</div>
+    </div>
+  </section>
+
+  <section id="portfolio-paths">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">{esc(hub_data.get("eyebrow", "PORTFOLIO PATHS"))}</p>
+        <h2>{esc(hub_data.get("title", "프로젝트 유형별 포트폴리오"))}</h2>
+        <p class="lead">{esc(hub_data.get("lead", ""))}</p>
+      </div>
+      <div class="portfolio-hub-grid">{hub_cards_html}</div>
+    </div>
+  </section>
+
+  <section id="campaigns">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">{esc(campaign_data.get("eyebrow", "CAMPAIGN MATERIALS"))}</p>
+        <h2>{esc(campaign_data.get("title", "외부 홍보 캠페인"))}</h2>
+        <p class="lead">{esc(campaign_data.get("lead", ""))}</p>
+      </div>
+      <div class="campaign-grid">{campaign_cards_html}</div>
     </div>
   </section>
 
