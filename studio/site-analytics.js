@@ -204,3 +204,29 @@
   else init();
 }
 )();
+
+/* Consent-gated measurement health signal. No PII or full query string. */
+(function () {
+  var key = 'siahaus_tracking_health_ping_v1';
+  var tries = 0;
+  var timer = window.setInterval(function () {
+    tries += 1;
+    if (window.gtag) {
+      try {
+        if (!window.sessionStorage.getItem(key)) {
+          window.sessionStorage.setItem(key, '1');
+          window.gtag('event', 'tracking_health_ping', {
+            site_id: 'siahaus',
+            tracking_domain: window.location.hostname,
+            page_path: window.location.pathname,
+            consent_state: 'granted',
+            tracking_ready: 'ga4_loaded'
+          });
+        }
+      } catch (_) {}
+      window.clearInterval(timer);
+    } else if (tries >= 40) {
+      window.clearInterval(timer);
+    }
+  }, 250);
+})();
