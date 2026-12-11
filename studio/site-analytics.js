@@ -10,8 +10,26 @@
   var ATTRIBUTION_KEY = 'siahaus_attribution_v1';
   var CONSENT_KEY = 'siahaus_privacy_consent_v1';
   var CONSENT_VERSION = '2026-10-29';
-  var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
   var analyticsReady = false;
+
+  function cleanPageUrl() { return window.location.origin + window.location.pathname; }
+  function cleanReferrer() { try { var ref = document.referrer ? new URL(document.referrer) : null; return ref ? ref.origin + ref.pathname : ''; } catch (_) { return ''; } }
+  function readSafeCampaign() {
+    var result = {};
+    var params = new URLSearchParams(window.location.search);
+    UTM_KEYS.forEach(function (key) { var value = (params.get(key) || '').trim(); if (value && /^[a-zA-Z0-9_-]{1,80}$/.test(value)) result[key] = value; });
+    return result;
+  }
+  function trackCampaignLanding() {
+    if (!analyticsReady || !window.gtag) return;
+    try {
+      var campaign = readSafeCampaign();
+      if (!Object.keys(campaign).length || sessionStorage.getItem('siahaus_campaign_landing_v1')) return;
+      sessionStorage.setItem('siahaus_campaign_landing_v1', '1');
+      track('campaign_landing', Object.assign(campaign, { landing_path: window.location.pathname }));
+    } catch (_) {}
+  }
 
   function readConsent() {
     try {
@@ -30,12 +48,13 @@
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    window.gtag('config', MEASUREMENT_ID, { send_page_view: true, page_title: document.title, page_location: window.location.href, tracking_domain: window.location.hostname });
+    window.gtag('config', MEASUREMENT_ID, { send_page_view: true, page_title: document.title, page_location: cleanPageUrl(), tracking_domain: window.location.hostname });
     window.gtag('config', ADS_ID);
     var gaScript = document.createElement('script');
     gaScript.async = true;
     gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + MEASUREMENT_ID;
     document.head.appendChild(gaScript);
+    trackCampaignLanding();
   }
 
   function showConsentBanner() {
@@ -64,13 +83,13 @@
     var saved = {};
     try { saved = JSON.parse(sessionStorage.getItem(ATTRIBUTION_KEY) || '{}'); } catch (_) {}
     if (!saved.first_seen_at) saved.first_seen_at = now;
-    if (!saved.landing_page) saved.landing_page = window.location.href;
-    if (!saved.referrer) saved.referrer = document.referrer || '';
+    if (!saved.landing_page) saved.landing_page = cleanPageUrl();
+    if (!saved.referrer) saved.referrer = cleanReferrer();
     saved.last_seen_at = now;
     var params = new URLSearchParams(window.location.search);
     var serviceTag = serviceTagForPage();
     if (serviceTag) saved.service_tag = serviceTag;
-    UTM_KEYS.forEach(function (key) { var value = params.get(key); if (value) saved[key] = value; });
+    UTM_KEYS.forEach(function (key) { var value = params.get(key); if (value && /^[a-zA-Z0-9_-]{1,80}$/.test(value)) saved[key] = value; });
     try { sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(saved)); } catch (_) {}
     return saved;
   }
@@ -129,7 +148,7 @@
     var submit = form.querySelector('.brief-submit');
     setHidden(form, 'service_tag', attribution.service_tag || serviceTagForPage());
     setHidden(form, 'landing_page', attribution.landing_page);
-    setHidden(form, 'page_url', window.location.href);
+    setHidden(form, 'page_url', cleanPageUrl());
     setHidden(form, 'referrer', attribution.referrer);
     setHidden(form, 'first_seen_at', attribution.first_seen_at);
     setHidden(form, 'last_seen_at', attribution.last_seen_at);
@@ -160,7 +179,7 @@
       data.set('lead_source', attribution.utm_source || 'website');
       data.set('lead_type', 'inquiry');
       data.set('conversion_stage', 'submit_attempt');
-      data.set('page_url', window.location.href);
+      data.set('page_url', cleanPageUrl());
       track('brief_submit', { submission_status: 'attempt', service_tag: data.get('service_tag'), lead_id: leadId });
       try {
         var response = await fetch(FORM_ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
@@ -186,7 +205,7 @@
         }
         data.set('relay_status', relayStatus);
         data.set('relay_client_status', relayClientStatus);
-        track('brief_submit_success', { submission_status: 'success', lead_source: attribution.utm_source || 'website', lead_id: leadId, service_tag: data.get('service_tag'), qa: data.get('qa') === 'true', relay_status: relayStatus, relay_client_status: relayClientStatus, landing_page: attribution.landing_page, utm_source: attribution.utm_source || '(none)', utm_medium: attribution.utm_medium || '(none)', utm_campaign: attribution.utm_campaign || '(none)', utm_content: attribution.utm_content || '(none)', utm_term: attribution.utm_term || '(none)' });
+        track('brief_submit_success', { submission_status: 'success', lead_source: attribution.utm_source || 'website', lead_id: leadId, service_tag: data.get('service_tag'), qa: data.get('qa') === 'true', relay_status: relayStatus, relay_client_status: relayClientStatus, landing_page: attribution.landing_page, utm_source: attribution.utm_source || '(none)', utm_medium: attribution.utm_medium || '(none)', utm_campaign: attribution.utm_campaign || '(none)', utm_content: attribution.utm_content || '(none)' });
         track('generate_lead', { submission_status: 'success', lead_source: 'website', lead_id: leadId, service_tag: data.get('service_tag'), qa: data.get('qa') === 'true', relay_status: relayStatus, relay_client_status: relayClientStatus, landing_page: attribution.landing_page, utm_source: attribution.utm_source || '(none)', utm_medium: attribution.utm_medium || '(none)', utm_campaign: attribution.utm_campaign || '(none)' });
         if (analyticsReady && window.gtag) window.gtag('event', 'conversion', { send_to: ADS_CONVERSION, value: 1.0, currency: 'KRW' });
         if (note) { note.textContent = '브리프가 접수되었습니다. 영업일 기준 2일 안에 1차 회신드립니다.'; note.setAttribute('data-state', 'success'); }
