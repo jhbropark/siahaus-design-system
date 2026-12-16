@@ -326,7 +326,7 @@ def build_jsonld(d: dict, launched: bool) -> str:
         slug = c.get("slug")
         if not slug:
             continue
-        case_url = s["url"] + "projects/" + slug
+        case_url = s["url"] + "projects/" + slug + "/"
         case_list.append({
             "@type": "ListItem",
             "position": len(case_list) + 1,
@@ -1271,7 +1271,7 @@ def build_project_jsonld(d: dict, w: dict) -> str:
     생성형 엔진도 근거 없는 주장으로 취급해 인용하지 않습니다.
     """
     s = d["site"]
-    url = f'{s["url"]}projects/{w["slug"]}'
+    url = f'{s["url"]}projects/{w["slug"]}/'
     work = {
         "@type": "CreativeWork",
         "@id": url + "#work",
@@ -1335,7 +1335,7 @@ def build_project_html(d: dict, w: dict, locales: list, launched: bool) -> str:
     s = d["site"]
     t = d["strings"]
     slug = w["slug"]
-    url = f'{s["url"]}projects/{slug}'
+    url = f'{s["url"]}projects/{slug}/'
     display_title = w.get("display_title") or (f'{w["client"]} \u2014 {w["name"]}' if w.get("name") else w["client"])
     case_study = next((c for c in d.get("case_studies", {}).get("items", []) if c.get("slug") == slug), None)
     archive_only = slug in d.get("archive_only_slugs", [])
@@ -1741,13 +1741,13 @@ def build_llms(d: dict, launched: bool) -> str:
     for w in d["work"]["items"]:
         label = w.get("display_title") or (f'{w["client"]} — {w["name"]}' if w.get("name") else w["client"])
         description = project_description(d, w)
-        lines.append(f'- [{label}]({s["url"]}projects/{w["slug"]}) — {description}')
+        lines.append(f'- [{label}]({s["url"]}projects/{w["slug"]}/) — {description}')
     lines.append("")
 
     if d.get("case_studies", {}).get("items"):
         lines += [f'## {d["case_studies"]["title"]}', "", d["case_studies"].get("lead", ""), ""]
         for c in d["case_studies"]["items"]:
-            lines.append(f'### [{c["title"]}]({s["url"]}projects/{c["slug"]})')
+            lines.append(f'### [{c["title"]}]({s["url"]}projects/{c["slug"]}/)')
             lines += ["", c.get("summary", "")]
             for part in c.get("sections", []):
                 lines.append(f'- **{part["label"]}** — {part["text"]}')
@@ -1846,7 +1846,7 @@ def main() -> int:
         case_by_slug2 = {c.get("slug"): c for c in d2.get("case_studies", {}).get("items", [])}
         for w2 in d2["work"]["items"]:
             if w2.get("slug") and project_is_indexable(d2, w2):
-                project_urls.append(d2["site"]["url"] + "projects/" + w2["slug"] )
+                project_urls.append(d2["site"]["url"] + "projects/" + w2["slug"] + "/" )
     out["sitemap.xml"] = build_sitemap(locales, today, project_urls + service_urls)
 
     if not check_only:
