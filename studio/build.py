@@ -1347,13 +1347,18 @@ def build_project_html(d: dict, w: dict, locales: list, launched: bool) -> str:
     explicit_description = bool(str(w.get("description") or ((case_study or {}).get("summary") or "")).strip())
     robots_directive = "index,follow" if project_is_indexable(d, w) else "noindex,follow"
     title = f'{display_title} | {s["name"]}'
-    if explicit_description:
+    # Multiline archive records contain venue, schedule and production credits.
+    # Prefer the curated synopsis for snippets; keep the complete on-page record.
+    synopsis = str((case_study or {}).get("summary") or "").strip()
+    if "\n" in hero_description and synopsis:
+        desc = " ".join(synopsis.split())
+    elif explicit_description:
         desc = hero_description.split(". ")[0].strip().rstrip(".") + "."
     else:
         desc = hero_description
     if len(desc) > 300:
         desc = desc[:297].rstrip() + "\u2026"
-    if w.get("context"):
+    if w.get("context") and not ("\n" in hero_description and synopsis):
         desc += f' \u00b7 {w["context"]}'
 
     featured = display_title
@@ -1741,6 +1746,10 @@ def build_llms(d: dict, launched: bool) -> str:
     for w in d["work"]["items"]:
         label = w.get("display_title") or (f'{w["client"]} — {w["name"]}' if w.get("name") else w["client"])
         description = project_description(d, w)
+        if "\n" in description:
+            summary = next((c.get("summary") for c in d.get("case_studies", {}).get("items", [])
+                            if c.get("slug") == w.get("slug")), None)
+            description = " ".join((summary or description).split())
         lines.append(f'- [{label}]({s["url"]}projects/{w["slug"]}/) — {description}')
     lines.append("")
 
