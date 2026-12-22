@@ -102,7 +102,7 @@
     var conversionStage = params.conversion_stage || (name === 'brief_submit' ? (status === 'error' ? 'submit_error' : 'submit_attempt') : (stageMap[name] || name));
     var leadType = params.lead_type || (name === 'project_view' ? 'project_interest' : (name === 'generate_lead' || name.indexOf('brief') === 0 ? 'inquiry' : 'website'));
     var query = new URLSearchParams(window.location.search);
-    var common = { site_id: 'siahaus', form_id: FORM_ID, tracking_domain: window.location.hostname, lead_source: params.lead_source || query.get('utm_source') || 'direct', lead_type: leadType, conversion_stage: conversionStage };
+    var common = { site_id: 'siahaus', event_name: name, form_id: FORM_ID, tracking_domain: window.location.hostname, page_path: window.location.pathname, page_location: cleanPageUrl(), lead_source: params.lead_source || query.get('utm_source') || 'direct', lead_type: leadType, conversion_stage: conversionStage };
     window.gtag('event', name, Object.assign(common, params));
   }
 
@@ -207,7 +207,7 @@
         data.set('relay_client_status', relayClientStatus);
         track('brief_submit_success', { submission_status: 'success', lead_source: attribution.utm_source || 'website', lead_id: leadId, service_tag: data.get('service_tag'), qa: data.get('qa') === 'true', relay_status: relayStatus, relay_client_status: relayClientStatus, landing_page: attribution.landing_page, utm_source: attribution.utm_source || '(none)', utm_medium: attribution.utm_medium || '(none)', utm_campaign: attribution.utm_campaign || '(none)', utm_content: attribution.utm_content || '(none)' });
         track('generate_lead', { submission_status: 'success', lead_source: 'website', lead_id: leadId, service_tag: data.get('service_tag'), qa: data.get('qa') === 'true', relay_status: relayStatus, relay_client_status: relayClientStatus, landing_page: attribution.landing_page, utm_source: attribution.utm_source || '(none)', utm_medium: attribution.utm_medium || '(none)', utm_campaign: attribution.utm_campaign || '(none)' });
-        if (analyticsReady && window.gtag) window.gtag('event', 'conversion', { send_to: ADS_CONVERSION, value: 1.0, currency: 'KRW' });
+        if (analyticsReady && window.gtag) window.gtag('event', 'conversion', { site_id: 'siahaus', event_name: 'conversion', tracking_domain: window.location.hostname, page_path: window.location.pathname, send_to: ADS_CONVERSION, value: 1.0, currency: 'KRW' });
         if (note) { note.textContent = '브리프가 접수되었습니다. 영업일 기준 2일 안에 1차 회신드립니다.'; note.setAttribute('data-state', 'success'); }
         if (followup) followup.hidden = false;
         form.querySelectorAll('input, select, textarea, button').forEach(function (field) { field.disabled = true; });
