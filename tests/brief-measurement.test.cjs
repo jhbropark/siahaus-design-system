@@ -1,0 +1,80 @@
+// From repository root: node --test tests/brief-measurement.test.cjs
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const path = require('node:path');
+const fs = require('node:fs');
+const script = fs.readFileSync(path.join(__dirname, '../studio/site-analytics.js'), 'utf8');
+const key = 'siahaus_privacy_consent_v1';
+function store() {
+  const m = new Map();
+  return {getItem:k=>m.get(k) ?? null, setItem:(k,v)=>m.set(k,v), removeItem:k=>m.delete(k)};
+}
+function boot(opts = {}) {
+  const posted = [], sdk = [], tags = [], pixel = [], listeners = {};
+  const sessionStorage = opts.storage || store(), localStorage = store();
+  const consent = opts.consent ?? 'accepted';
+  if (consent) localStorage.setItem(key,JSON.stringify({value:consent,version:opts.version || '2026-12-23'}));
+  const element = () => ({addEventListener(k,fn){this[k]=fn},setAttribute(k,v){this[k]=v},remove(){}});
+  const submit = element(), note = element(), purpose = element();
+  const buttons = ['accepted','declined'].map(value=>({...element(),getAttribute:()=>value}));
+  const form = {...element(),querySelector:s=>({'.brief-note':note,'.brief-submit':submit,'[name="purpose"]':purpose})[s] || null,
+    querySelectorAll:()=>[submit], reportValidity:()=>!opts.invalid};
+  const document = {readyState:'complete',head:{appendChild:n=>{if(n.src)sdk.push(n.src)}},body:{appendChild(){}},title:'SIA',
+    referrer:opts.ref || '',getElementById:()=>null,querySelector:s=>s==='.brief-form'?form:null,querySelectorAll:()=>[],
+    createElement:()=>({...element(),querySelectorAll:()=>buttons})};
+  const window = {location:new URL('https://www.sia.haus'+(opts.path||'/')+(opts.query||'')),addEventListener:(k,f)=>{listeners[k]=f},
+    sessionStorage, setInterval:()=>1, clearInterval(){},gtag:(...args)=>tags.push(args)};
+  if(!opts.queue) window.oaiq=(...args)=>{if(opts.sdkError)throw Error('blocked');pixel.push(args)};
+  class Payload extends Map {constructor(){super([['email','private@example.invalid'],['description','PRIVATE BODY'],['qa',opts.qa?'true':'false']])}}
+  const fetch = async (url,{body}) => {
+    if (!url.startsWith('https://formspree.io/')) throw Error('No network in tests');
+    posted.push(body);
+    if(opts.network) throw Error('offline');
+    return {ok:!opts.httpError,json:async()=>{if(opts.badJson)throw Error('not JSON');return opts.receipt || {ok:true}}};
+  };
+  vm.runInNewContext(script,{document,window,URL,URLSearchParams,localStorage,sessionStorage,fetch,FormData:Payload,navigator:{sendBeacon:()=>!opts.relayError}});
+  const send=()=>form.submit({preventDefault(){}});
+  const measures=()=>pixel.filter(a=>a[0]==='measure');
+  return {send,posted,measures,window,sdk,tags,pixel,note,submit,buttons,sessionStorage,
+    revoke:()=>{localStorage.removeItem(key);listeners.storage({key})}};
+}
+test('accepted receipt: one event, no customer fields, even when relay fails',async()=>{
+  const t=boot({relayError:true});await Promise.all([t.send(),t.send()]);await t.send();
+  assert.equal(t.posted.length,1);assert.equal(t.measures().length,1);assert.equal(t.note['data-state'],'success');
+  assert.equal(JSON.stringify(t.measures()[0]),JSON.stringify(['measure','lead_created',{type:'customer_action'},{event_id:t.posted[0].get('lead_id'),opt_out:true}]));
+  assert.equal(t.tags.filter(a=>a[1]==='generate_lead').length,1);
+  assert.doesNotMatch(JSON.stringify(t.pixel),/private|@|PRIVATE BODY/);
+});
+test('SDK queued once with consent before init and source id',async()=>{
+  const t=boot({queue:true});assert.equal(t.sdk.filter(s=>s==='https://bzrcdn.openai.com/sdk/oaiq.min.js').length,1);
+  assert.equal(t.window.oaiq.q[0][0],'consent');assert.equal(t.window.oaiq.q[0][1],true);
+  assert.equal(t.window.oaiq.q[1][1].pixelId,'CzHuLfvuBEePBkXdSJ8k5U');
+  await t.send();assert.equal(t.window.oaiq.q[2][1],'lead_created');
+});
+for(const [name,opts] of Object.entries({undecided:{consent:''},declined:{consent:'declined'},oldConsent:{version:'2026-10-29'}})){
+  test(name+': no SDK or tracking, inquiry works',async()=>{
+    const t=boot({...opts,queue:true});await t.send();assert.equal(t.sdk.length,0);assert.equal(t.tags.length,0);
+    assert.equal(t.window.oaiq,undefined);assert.equal(t.note['data-state'],'success');
+  });
+}
+for(const [name,opts] of Object.entries({invalid:{invalid:true},http:{httpError:true},network:{network:true},reject:{receipt:{ok:false}},errors:{receipt:{errors:['bad']}},notJson:{badJson:true},unconfirmed:{receipt:{}}})) {
+  test(name+': no conversion until acceptance',async()=>{
+    const t=boot(opts);await t.send();assert.equal(t.measures().length,0);assert.equal(t.tags.filter(a=>a[1]==='generate_lead').length,0);
+    if(!opts.invalid)assert.equal(t.submit.disabled,false);
+  });
+}
+test('failed attempt then retry succeeds once',async()=>{const opts={httpError:true};const t=boot(opts);await t.send();opts.httpError=false;await t.send();assert.equal(t.measures().length,1);assert.equal(t.posted.length,2)});
+test('withdrawal prevents pings',async()=>{const t=boot();t.revoke();await t.send();assert.equal(t.measures().length,0);assert.equal(t.pixel.at(-1)[1],false)});
+test('late opt-in cannot convert previous submissions',async()=>{const t=boot({consent:''});const p=t.send();t.buttons[0].click();await p;assert.equal(t.measures().length,0);assert.equal(t.tags.filter(a=>a[1]==='generate_lead').length,0)});
+test('QA submissions do not generate pixel leads',async()=>{const t=boot({qa:true});await t.send();assert.equal(t.measures().length,0)});
+test('broken SDK does not interfere with a real receipt',async()=>{const t=boot({sdkError:true});await t.send();assert.equal(t.note['data-state'],'success')});
+for(const [query,ref,source] of [
+ ['?utm_source=ai_search','', 'ai_search_unidentified'],['?utm_source=chatgpt.com&utm_medium=ai-assistant','', 'chatgpt'],
+ ['','https://chatgpt.com/c/anonymous','chatgpt'],['','https://chatgpt.com.unrelated.example/','website'],
+ ['','https://claude.ai/chat/123','claude'],['','https://gemini.google.com/app/123','gemini'],['','https://www.perplexity.ai/search/abc','perplexity'],
+ ['?utm_source=unrelated','https://chatgpt.com/','unrelated'],['?oppref=mock-click','https://chatgpt.com/','openai_ads']]) {
+ test('source: '+(query||ref)+' -> '+source,async()=>{const t=boot({query,ref});await t.send();assert.equal(t.posted[0].get('lead_source'),source);
+   assert.equal(t.tags.find(a=>a[1]==='generate_lead')[2].lead_source,source);assert.doesNotMatch(JSON.stringify(t.tags),/mock-click|anonymous|chat\/123/)});
+}
+test('source survives navigation and a newer tagged source supersedes it',async()=>{const t=boot({query:'?utm_source=chatgpt&utm_campaign=agent',path:'/projects/behance-04/'});const u=boot({storage:t.sessionStorage});await u.send();assert.equal(u.posted[0].get('lead_source'),'chatgpt');const v=boot({storage:t.sessionStorage,query:'?utm_source=ai_search'});await v.send();assert.equal(v.posted[0].get('lead_source'),'ai_search_unidentified')});

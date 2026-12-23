@@ -489,7 +489,15 @@ h2{font-size:clamp(22px,3vw,38px);font-weight:400;letter-spacing:-0.03em;
 .service-card-kicker{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--text-faint)}
 .service-card h3{margin:12px 0 0;font-size:clamp(20px,2.3vw,30px);line-height:1.12;font-weight:400;letter-spacing:-.035em}
 .service-card p{margin:0;color:var(--text-subtle);font-size:14px;line-height:1.7;word-break:keep-all}
-.service-card-link{margin-top:auto;font-size:12px;color:var(--text-muted)}
+.service-card h3{line-height:1.3;word-break:keep-all}
+.service-example{margin-top:auto;text-decoration:underline;text-underline-offset:4px;font-size:14px;line-height:1.65;word-break:keep-all}
+.service-card .service-prepare{font-size:13px;color:var(--text-muted);border-top:1px solid var(--line);padding-top:14px}
+.service-links{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.service-links a{display:inline-flex;align-items:center;min-height:44px}
+.service-links a:last-child{font-weight:500;padding:0 16px;color:#fff;background:#111;border-radius:24px}
+.service-card a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.service-card a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(min-width:721px) and (max-width:1080px){#services .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.service-grid{grid-template-columns:1fr}}
 
 /* work — media.work: 3-column masonry grid with hover overlay cards */
@@ -723,11 +731,15 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
     works = "".join(work_card(w) for w in selected_items)
     work_lead = f'<p class="lead">{esc(d["work"]["lead"])}</p>' if d["work"].get("lead") else ""
     fields_lead = f'<p class="lead">{esc(d["fields"]["lead"])}</p>' if d["fields"].get("lead") else ""
+    service_labels = {item["slug"]: item["eyebrow"] for item in d.get("services", [])}
     service_cards = "".join(
-        f'<a class="service-card" href="/services/{esc(service["slug"])}">'
-        f'<span class="service-card-kicker">{esc(service["eyebrow"])}</span>'
-        f'<h3>{esc(service["title"])}</h3><p>{esc(service["short"])}</p><span class="service-card-link">서비스 상세 보기 ↗</span></a>'
-        for service in d.get("services", [])
+        f'<article class="service-card"><span class="service-card-kicker">{esc(service_labels[row["id"]])}</span>'
+        f'<h3>{esc(row["heading"])}</h3><p>{esc(row["body"])}</p>'
+        f'<a class="service-example" href="/projects/{esc(row["slug"])}/">{esc(row["work"])} ↗</a>'
+        f'<p class="service-prepare">문의할 때 · {esc(row["needs"])}</p>'
+        f'<div class="service-links"><a href="/services/{esc(row["id"])}/">제작 방식</a>'
+        f'<a href="#brief" data-service="{esc(row["id"])}" data-purpose="{esc(row["purpose"])}">이 분야 문의 ↗</a></div></article>'
+        for row in d["project_guide"]
     )
     archive_data = d.get("archive", {})
     archive_rows = "".join(
@@ -854,7 +866,7 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
           </div>
         </details>
         <label class="brief-consent"><input type="checkbox" name="privacy_consent" value="accepted" required /> <span>{esc(d.get("privacy", {}).get("consent_label", "개인정보 처리 안내를 확인했으며, 문의 응대를 위한 정보 처리에 동의합니다."))} <a href="/privacy">전문 보기</a></span></label>
-        <input type="hidden" name="privacy_policy_version" value="2026-10-29" />
+        <input type="hidden" name="privacy_policy_version" value="2026-12-23" />
         <div class="brief-actions"><button type="submit" class="brief-submit">{esc(brief_data.get("submit", "브리프 보내기"))} ↗</button><p class="brief-note" role="status">{esc(brief_data.get("note", ""))}</p></div>
         <div class="brief-followup" hidden role="status"><strong>다음 단계</strong><span>{esc(brief_data.get("reply_time", "영업일 기준 2일 안에 1차 회신드립니다."))} 가능한 제작 방향과 다음 단계를 함께 안내드립니다.</span></div>
       </form>'''
@@ -1063,8 +1075,8 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow">SERVICES</p>
-        <h2>AI GRAPHICS를 실제 경험으로 구현합니다</h2>
-        <p class="lead">생성형 AI, 3D, VFX, 모션그래픽, 공간 연출을 목적과 매체에 맞춰 연결합니다.</p>
+        <h2>어떤 제작 방식이 공간에 맞을까요?</h2>
+        <p class="lead">화면이 이미 있다면 규격부터, 새로 설치한다면 빛과 관람 동선부터 살펴보세요. 자료가 다 갖춰지지 않아도 문의할 수 있습니다.</p>
       </div>
       <div class="service-grid">{service_cards}</div>
     </div>
@@ -1240,6 +1252,7 @@ def build_service_html(d: dict, service: dict) -> str:
 <meta name="twitter:description" content="{esc(service["description"])}" />
 <meta name="twitter:image" content="{esc(absolute_asset_url(s, s.get("image", "/og-default.svg")))}" />
 <script type="application/ld+json">{build_service_jsonld(d, service)}</script>
+<script defer src="/site-analytics.js?v={BUILD_VERSION}"></script>
 <style>
 :root{{--service-bg:#f7f7f5;--service-line:rgba(0,0,0,.12);--service-muted:#666;--service-black:#050505}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--service-bg);color:#111;font-family:Inter,Arial,sans-serif}}a{{color:inherit;text-decoration:none}}.wrap{{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}}header{{height:64px;border-bottom:1px solid var(--service-line);background:rgba(255,255,255,.92);display:flex;align-items:center}}header .wrap{{width:100%;display:flex;justify-content:space-between;align-items:center}}.logo{{font-weight:600;font-size:14px}}nav{{display:flex;gap:22px;font-size:13px;color:#666}}main{{padding:clamp(72px,10vw,150px) 0 0}}.service-kicker{{font:500 11px/1.4 ui-monospace,monospace;letter-spacing:.18em;color:#666}}h1{{max-width:900px;margin:18px 0 24px;font-size:clamp(44px,7vw,96px);line-height:.95;letter-spacing:-.06em;font-weight:300}}.service-lead{{max-width:780px;font-size:clamp(18px,2vw,27px);line-height:1.55;color:#333}}.service-definition{{max-width:720px;margin-top:26px;font-size:16px;line-height:1.8;color:#555}}.service-grid{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--service-line);margin-top:80px}}.service-panel{{background:var(--service-bg);padding:26px;min-height:210px}}.service-panel h2{{font-size:21px;font-weight:400;margin:0 0 20px}}.service-panel ul{{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}}.service-panel li{{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--service-line);padding-top:11px}}.service-panel li span{{font:11px ui-monospace,monospace;color:#777}}.service-related{{padding:clamp(80px,10vw,150px) 0 0}}.section-label{{font:500 11px/1.4 ui-monospace,monospace;letter-spacing:.18em;color:#666}}.service-related h2,.service-faq h2{{font-size:clamp(32px,5vw,62px);font-weight:300;letter-spacing:-.05em;margin:14px 0 34px}}.service-related-grid{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}.service-related-card{{background:#fff;border:1px solid var(--service-line);display:flex;flex-direction:column;min-height:100%}}.service-related-media{{aspect-ratio:16/10;background:#e8e8e6;overflow:hidden}}.service-related-media img{{width:100%;height:100%;object-fit:cover;display:block}}.service-related-card>div:last-child{{padding:18px;display:flex;flex-direction:column;gap:9px}}.service-related-card span{{font:10px ui-monospace,monospace;color:#777}}.service-related-card strong{{font-size:20px;font-weight:400;line-height:1.15}}.service-faq{{padding:clamp(80px,10vw,150px) 0 0}}.service-faq-item{{border-top:1px solid var(--service-line);padding:22px 0;display:grid;grid-template-columns:1fr 1fr;gap:28px}}.service-faq-item h3{{margin:0;font-size:20px;font-weight:400}}.service-faq-item p{{margin:0;color:#555;line-height:1.75}}.service-cta{{margin:clamp(80px,10vw,150px) 0 0;padding:38px;background:#050505;color:#fff;display:flex;justify-content:space-between;gap:24px;align-items:center}}.service-cta-copy{{display:flex;flex-direction:column;gap:10px}}.service-cta h2{{margin:0;font-size:clamp(26px,4vw,50px);font-weight:300;letter-spacing:-.05em}}.service-cta-note{{margin:0;color:rgba(255,255,255,.7);font-size:12px}}.service-cta a{{border:1px solid rgba(255,255,255,.55);padding:13px 18px;font-size:12px;white-space:nowrap}}footer{{margin-top:120px;padding:32px 0;border-top:1px solid var(--service-line);font-size:12px;color:#666}}@media(max-width:820px){{nav{{gap:14px;overflow-x:auto;white-space:nowrap}}.service-grid,.service-related-grid{{grid-template-columns:1fr}}.service-faq-item{{grid-template-columns:1fr;gap:10px}}.service-cta{{display:block}}.service-cta a{{display:inline-block;margin-top:24px}}}}
@@ -1718,7 +1731,7 @@ def build_privacy_html(d: dict, locales: list) -> str:
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="site"><div class="wrap hdr"><a class="logo" href="/">{esc(s["name"])}</a></div></header>
-<main id="main"><article class="privacy-page"><p class="eyebrow">INFORMATION</p><h1>{esc(p.get("title", "개인정보 처리 안내"))}</h1><p class="privacy-lead">{esc(p.get("intro", ""))}</p>{items}<a class="privacy-back" href="/">SIA.HAUS 홈으로 돌아가기 ↗</a></article></main>
+<main id="main"><article class="privacy-page"><p class="eyebrow">INFORMATION</p><h1>{esc(p.get("title", "개인정보 처리 안내"))}</h1><p class="privacy-lead">{esc(p.get("intro", ""))}</p>{items}<div><button id="measurement-settings" type="button" style="font:inherit;padding:12px 18px;cursor:pointer;border:1px solid;background:transparent;color:inherit">분석·광고 동의 설정 변경</button></div><a class="privacy-back" href="/">SIA.HAUS 홈으로 돌아가기 ↗</a></article></main>
 <footer class="site"><div class="wrap"><div class="foot-copy">© {date.today().year} {esc(s["name"])}</div></div></footer>
 </body>
 </html>
@@ -1741,6 +1754,12 @@ def build_llms(d: dict, launched: bool) -> str:
         lines += ["## 서비스", ""]
         for service in d["services"]:
             lines += [f'### {service["title"]}', "", service["description"], f'- URL: {s["url"]}services/{service["slug"]}', ""]
+
+    lines += ["## 제작 방식 비교와 발주 준비", ""]
+    for row in d.get("project_guide", []):
+        lines += [f'### {row["heading"]}', row["body"],
+                  f'- [사례: {row["work"]}]({s["url"]}projects/{row["slug"]}/)',
+                  f'- 문의 준비: {row["needs"]}. [프로젝트 브리프]({s["url"]}?service_tag={row["id"]}#brief)', ""]
 
     lines += [f'## {d["work"]["title"]}', "", d["work"]["lead"], ""]
     for w in d["work"]["items"]:
