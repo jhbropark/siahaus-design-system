@@ -16,6 +16,8 @@
   var attribution = {};
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
   var analyticsReady = false;
+  var TRACKER_VERSION = 'siahaus-tracker-v2';
+  var FLOW_ID = (function () { try { var k = 'siahaus-flow-id-v2', v = sessionStorage.getItem(k); if (v) return v; v = 'sia_flow_' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem(k, v); return v; } catch (_) { return 'sia_flow_' + Date.now().toString(36); } })();
 
   function cleanPageUrl() { return window.location.origin + window.location.pathname; }
   function cleanReferrer() { try { var ref = document.referrer ? new URL(document.referrer) : null; return ref ? ref.origin : ''; } catch (_) { return ''; } }
@@ -114,7 +116,7 @@
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    var gaOptions = { send_page_view: true, page_title: document.title, page_location: cleanPageUrl(), page_referrer: cleanReferrer(), tracking_domain: window.location.hostname };
+    var gaOptions = { send_page_view: false, page_title: document.title, page_location: cleanPageUrl(), page_referrer: cleanReferrer(), tracking_domain: window.location.hostname };
     var utm = readSafeCampaign();
     if (utm.utm_source) {
       gaOptions.campaign_source = utm.utm_source;
@@ -124,6 +126,7 @@
     }
     window.gtag('config', MEASUREMENT_ID, gaOptions);
     window.gtag('config', ADS_ID);
+    track('page_view', { page_path: window.location.pathname, page_title: document.title });
     var gaScript = document.createElement('script');
     gaScript.async = true;
     gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + MEASUREMENT_ID;
@@ -196,8 +199,9 @@
     var conversionStage = params.conversion_stage || (name === 'brief_submit' ? (status === 'error' ? 'submit_error' : 'submit_attempt') : (stageMap[name] || name));
     var leadType = params.lead_type || (name === 'project_view' ? 'project_interest' : (name === 'generate_lead' || name.indexOf('brief') === 0 ? 'inquiry' : 'website'));
     var source = attribution.lead_source || 'website';
-    var common = { site_id: 'siahaus', event_name: name, form_id: FORM_ID, tracking_domain: window.location.hostname, page_path: window.location.pathname, page_location: cleanPageUrl(), lead_source: params.lead_source || source, ai_source: attribution.ai_source || '(none)', source_evidence: attribution.source_evidence || 'unidentified', lead_type: leadType, conversion_stage: conversionStage };
-    try { window.gtag('event', name, Object.assign(common, params)); } catch (_) {}
+    var standardName = ({ brief_click: 'cta_click', brief_start: 'form_start', brief_submit: 'lead_intent' }[name] || name);
+    var common = { site_id: 'siahaus', event_name: name, standard_event: standardName, form_id: FORM_ID, tracking_domain: window.location.hostname, page_path: window.location.pathname, page_location: cleanPageUrl(), lead_source: params.lead_source || source, ai_source: attribution.ai_source || '(none)', source_evidence: attribution.source_evidence || 'unidentified', lead_type: leadType, conversion_stage: conversionStage, flow_id: FLOW_ID, event_id: 'sia_evt_' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), consent_analytics: 'granted', tracker_version: TRACKER_VERSION };
+    try { window.gtag('event', standardName, Object.assign(common, params)); } catch (_) {}
   }
 
   function projectSlug(href) {
