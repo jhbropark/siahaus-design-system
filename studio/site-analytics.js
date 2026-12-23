@@ -19,7 +19,7 @@
   var TRACKER_VERSION = 'siahaus-tracker-v2';
   var FLOW_ID = (function () { try { var k = 'siahaus-flow-id-v2', v = sessionStorage.getItem(k); if (v) return v; v = 'sia_flow_' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem(k, v); return v; } catch (_) { return 'sia_flow_' + Date.now().toString(36); } })();
 
-  function cleanPageUrl() { return window.location.origin + window.location.pathname; }
+  function cleanPageUrl() { return window.location.pathname || '/'; }
   function cleanReferrer() { try { var ref = document.referrer ? new URL(document.referrer) : null; return ref ? ref.origin : ''; } catch (_) { return ''; } }
   function readSafeCampaign() {
     var result = {};
