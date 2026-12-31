@@ -737,18 +737,18 @@
         ]
       },
       {
-        "client": "2025 GRAND JOSUN Anamorphic media facade",
+        "client": "",
         "name": "",
         "context": "",
         "year": "2025",
         "slug": "behance-04",
-        "display_title": "Grand Josun Busan: 건축과 빛이 만나는 외벽",
-        "description": "Grand Josun Busan 외벽의 커브드 LED 미디어파사드를 활용해, 건축과 결합되는 아나몰픽 비주얼 콘텐츠를 연출한 프로젝트입니다. 해운대라는 장소적 맥락 속에서, 자연의 흐름과 도시의 빛이 교차하는 새로운 공공 시각 경험을 제안합니다.",
-        "url": "/projects/behance-04",
+        "display_title": "그랜드 조선 부산 아나몰픽 미디어 파사드",
+        "description": "SIA.HAUS는 2025년 그랜드 조선 부산(Grand Josun Busan) 호텔 외벽의 곡면 LED에 상영한 아나몰픽 비주얼 콘텐츠를 연출했습니다. 해운대의 파도가 부서지는 순간을 수많은 입자가 모였다가 흩어지는 움직임으로 표현했습니다.",
+        "url": "/projects/behance-04/",
         "image_url": "/assets/projects/behance-04/cover.jpg",
-        "category": "BEHANCE",
+        "category": "MEDIA FACADE",
         "gallery_images": [
-          "https://mir-s3-cdn-cf.behance.net/project_modules/fs_webp/054e80248318473.69f84c24e478d.jpg",
+          "/assets/projects/behance-04/media/grand-josun-busan.webp",
           "https://mir-s3-cdn-cf.behance.net/project_modules/max_632_webp/0c4f07248318473.69f4111e08e9f.jpg",
           "https://mir-s3-cdn-cf.behance.net/project_modules/max_632_webp/b6b774248318473.6a06c6aab8e4b.jpg",
           "https://mir-s3-cdn-cf.behance.net/project_modules/1400_webp/d23da4248318473.69ef4a54b50a2.png",
@@ -763,18 +763,20 @@
           "/assets/projects/behance-04/media/959abb248318473.69f4111c57780.mp4",
           "https://mir-s3-cdn-cf.behance.net/project_modules/max_632_webp/c6c35f248318473.69fd670a6a67d.jpg"
         ],
-        "source": "",
+        "source": "https://www.behance.net/gallery/248318473/2025-GRAND-JOSAN-Anamorphic-media-facade",
         "video_urls": [
           "https://player.vimeo.com/video/1186891802?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&loop=1&muted=1"
         ],
         "media_blocks": [
           {
             "kind": "image",
-            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/fs_webp/054e80248318473.69f84c24e478d.jpg"
+            "src": "/assets/projects/behance-04/media/grand-josun-busan.webp",
+            "alt": "그랜드 조선 부산 호텔 외벽의 세로형 곡면 LED에 펼쳐진 붉은 입자 파도"
           },
           {
             "kind": "image",
-            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_632_webp/0c4f07248318473.69f4111e08e9f.jpg"
+            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_632_webp/0c4f07248318473.69f4111e08e9f.jpg",
+            "alt": "A fleeting moment: 해운대에서 파도가 부서지는 순간을 담은 작품 소개"
           },
           {
             "kind": "video",
@@ -782,35 +784,43 @@
           },
           {
             "kind": "image",
-            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_632_webp/b6b774248318473.6a06c6aab8e4b.jpg"
+            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_632_webp/b6b774248318473.6a06c6aab8e4b.jpg",
+            "alt": "기획: 세로형 곡면 화면에 맞춰 입자가 밀려오고 흩어지는 리듬 설계"
           },
           {
             "kind": "image",
-            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/1400_webp/d23da4248318473.69ef4a54b50a2.png"
+            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/1400_webp/d23da4248318473.69ef4a54b50a2.png",
+            "alt": "작은 붉은 입자가 모여 만든 파도"
           },
           {
             "kind": "image",
-            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200_webp/7ecbcf248318473.69ef4a54b4806.png"
+            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200_webp/7ecbcf248318473.69ef4a54b4806.png",
+            "alt": "반투명한 붉은 입자를 확대한 장면"
           },
           {
             "kind": "image",
-            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200_webp/f23456248318473.69f41119c1780.png"
+            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200_webp/f23456248318473.69f41119c1780.png",
+            "alt": "청록색과 푸른색 입자를 확대한 장면"
           },
           {
             "kind": "image",
-            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/1400_webp/36de7a248318473.69f41119c13bd.png"
+            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/1400_webp/36de7a248318473.69f41119c13bd.png",
+            "alt": "흰 배경 위로 솟아오른 푸른 입자 파도"
           },
           {
             "kind": "image",
-            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_632_webp/7b23a7248318473.69f4111e08783.jpg"
+            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_632_webp/7b23a7248318473.69f4111e08783.jpg",
+            "alt": "제작: 유체 흐름과 충돌에 따른 입자 밀도·속도 테스트"
           },
           {
             "kind": "image",
-            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/1400_webp/d4a133248318473.69f4111a4244b.png"
+            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/1400_webp/d4a133248318473.69f4111a4244b.png",
+            "alt": "호텔 외벽의 곡면 스크린과 가상의 벽을 맞춘 테스트 화면"
           },
           {
             "kind": "image",
-            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200_webp/582e44248318473.69f4111a42a7e.png"
+            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200_webp/582e44248318473.69f4111a42a7e.png",
+            "alt": "관람 시점과 화면 곡률을 보여주는 3D 테스트 프레임"
           },
           {
             "kind": "video",
@@ -826,13 +836,18 @@
           },
           {
             "kind": "image",
-            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_632_webp/c6c35f248318473.69fd670a6a67d.jpg"
+            "src": "https://mir-s3-cdn-cf.behance.net/project_modules/max_632_webp/c6c35f248318473.69fd670a6a67d.jpg",
+            "alt": "제작 크레딧: Proposal: VERS / Art Director: Hwang Yougeun"
           },
           {
             "kind": "text",
-            "text": "Grand Josun Busan 외벽의 커브드 LED 미디어파사드를 활용해, 건축과 결합되는 아나몰픽 비주얼 콘텐츠를 연출한 프로젝트입니다. 해운대라는 장소적 맥락 속에서, 자연의 흐름과 도시의 빛이 교차하는 새로운 공공 시각 경험을 제안합니다."
+            "text": "공개 제작 자료에는 입자의 밀도와 속도를 달리한 파도 장면, 건물과 곡면 화면을 맞춰 본 3D 테스트 프레임이 담겨 있습니다."
           }
-        ]
+        ],
+        "service_slug": "media-facade",
+        "service_link": "미디어 파사드 발주 가이드",
+        "case_link": "제작 과정과 크레딧",
+        "venue": "Grand Josun Busan"
       },
       {
         "client": "시공간의 만개(滿開): 서울의 맥박",
@@ -1025,8 +1040,8 @@
         ]
       },
       {
-        "client": "그랜드 조선",
-        "name": "부산 미디어파사드",
+        "client": "",
+        "name": "",
         "context": "",
         "year": "",
         "slug": "project-06",
@@ -1036,7 +1051,11 @@
         "category": "PROJECT",
         "gallery_images": [
           "/assets/projects/project-06/01.jpg"
-        ]
+        ],
+        "display_title": "그랜드 조선 부산 미디어 파사드 현장 사진",
+        "archive_note": "해운대 그랜드 조선 부산(Grand Josun Busan) 호텔 외벽의 곡면 LED를 담은 현장 사진입니다. 파도 영상의 연출 범위와 제작 과정은 대표 사례에서 확인할 수 있습니다.",
+        "featured_case": "behance-04",
+        "case_link": "아나몰픽 파도 영상 대표 사례"
       },
       {
         "client": "기아 EV6",
@@ -2019,41 +2038,45 @@
       },
       {
         "slug": "behance-04",
-        "label": "SPACE · 2025",
-        "title": "Grand Josun Busan: 건축과 빛이 만나는 외벽",
-        "summary": "해운대의 장소성과 커브드 LED 미디어파사드를 결합해, 자연의 흐름과 도시의 빛이 교차하는 공공 시각 경험을 제안했습니다.",
+        "label": "MEDIA FACADE · 2025",
+        "title": "그랜드 조선 부산 아나몰픽 미디어 파사드",
+        "summary": "해운대의 파도가 호텔 모서리를 감싸며 부서지는 장면입니다. SIA.HAUS는 세로로 긴 곡면 LED에 맞춰 입자의 흐름과 깊이감을 연출했습니다.",
         "sections": [
           {
             "label": "역할",
-            "text": "커브드 LED 미디어파사드용 아나몰픽 비주얼 콘텐츠 연출"
+            "text": "SIA.HAUS · 아나몰픽 비주얼 콘텐츠 연출"
+          },
+          {
+            "label": "장소",
+            "text": "부산 해운대 · 그랜드 조선 부산(Grand Josun Busan)"
           },
           {
             "label": "범위",
-            "text": "Grand Josun Busan 호텔 외벽 미디어파사드"
+            "text": "호텔 외벽의 세로형 곡면 LED에 상영한 파도 영상"
+          },
+          {
+            "label": "기획",
+            "text": "‘A fleeting moment’는 파도가 부서지는 찰나를 가리킵니다. 입자가 모였다가 흩어지며 파도가 밀려오고 빠져나가는 리듬을 만들었습니다."
+          },
+          {
+            "label": "화면 설계",
+            "text": "건물 모서리를 따라 휘어진 화면에서 파도가 입체적으로 보이도록 아나몰픽 효과를 설계했습니다."
+          },
+          {
+            "label": "입자 시뮬레이션",
+            "text": "유체의 흐름에 따라 움직이던 입자가 부딪치며 어떻게 퍼지는지, 밀도와 속도를 바꿔 가며 테스트했습니다."
+          },
+          {
+            "label": "테스트 프레임",
+            "text": "3D 화면에서 건물과 곡면 디스플레이의 형태, 카메라의 위치를 함께 확인할 수 있습니다."
+          },
+          {
+            "label": "공개 크레딧",
+            "text": "Proposal: VERS / Art Director: Hwang Yougeun"
           },
           {
             "label": "일정",
             "text": "2025년"
-          },
-          {
-            "label": "장소",
-            "text": "Grand Josun Busan · 해운대"
-          },
-          {
-            "label": "근거 범위",
-            "text": "현재 페이지의 프로젝트 설명과 공개 미디어 기준"
-          },
-          {
-            "label": "목표",
-            "text": "호텔 외벽을 단순한 디스플레이가 아닌 장소 경험의 일부로 전환합니다."
-          },
-          {
-            "label": "접근",
-            "text": "커브드 LED의 구조와 해운대의 장소적 맥락을 고려해 아나몰픽 비주얼 콘텐츠를 연출했습니다."
-          },
-          {
-            "label": "결과",
-            "text": "Grand Josun Busan 외벽 미디어파사드 프로젝트로 공개되었습니다."
           }
         ]
       },
@@ -2184,7 +2207,7 @@
     "title": "당신의 공간과 과제에 맞는 작업부터 보세요",
     "lead": "프로젝트 유형을 고르면 관련 작업과 시작 질문을 한 번에 확인할 수 있습니다.",
     "items": [
-      {"title": "호텔·리조트·복합공간", "summary": "건축의 곡률과 운영 목적을 미디어 경험으로 연결합니다.", "projects": ["behance-04", "behance-03"], "cta": "미디어파사드 사례 보기"},
+      {"title": "호텔·리조트·복합공간", "summary": "건축의 곡률과 운영 목적을 미디어 경험으로 연결합니다.", "projects": ["behance-04", "behance-03"], "cta": "미디어 파사드 사례 보기", "href": "/projects/behance-04/"},
       {"title": "브랜드·상업공간", "summary": "브랜드의 표정과 방문자의 움직임을 하나의 장면으로 설계합니다.", "projects": ["behance-03", "project-42"], "cta": "브랜드 경험 사례 보기"},
       {"title": "전시·문화예술", "summary": "작품의 원천과 관람객의 동선을 공간 언어로 번역합니다.", "projects": ["behance-01", "behance-02"], "cta": "전시 사례 보기"},
       {"title": "공공·도시 프로젝트", "summary": "장소의 역사성과 이동 동선을 시민 경험으로 전환합니다.", "projects": ["behance-05", "project-23"], "cta": "공공 프로젝트 사례 보기"},
@@ -2196,7 +2219,7 @@
     "title": "외부 홍보에서 문의까지 이어지는 두 가지 이야기",
     "lead": "작품을 보여주는 캠페인과 제작 과정을 설명하는 캠페인을 분리해 운영합니다.",
     "items": [
-      {"label": "CASE STUDY CAMPAIGN", "title": "Grand Josun · ARIA", "summary": "곡면 LED, 키네틱 디스플레이, 공간 스케일을 실제 프로젝트의 언어로 설명합니다.", "projects": ["behance-04", "behance-03"], "cta": "케이스 스터디 보기"},
+      {"label": "CASE STUDY CAMPAIGN", "title": "Grand Josun Busan · ARIA", "summary": "곡면 LED, 키네틱 디스플레이, 공간 스케일을 실제 프로젝트의 언어로 설명합니다.", "projects": ["behance-04", "behance-03"], "cta": "호텔 미디어 파사드 발주 가이드", "href": "/services/media-facade/#guide"},
       {"label": "PROCESS CAMPAIGN", "title": "Seoul Station · SLW 2026", "summary": "공공 전시와 AI 인터랙티브 영상이 기획·프로토타입·QA·납품으로 이어지는 과정을 보여줍니다.", "projects": ["behance-05", "project-45"], "cta": "제작 과정 보기"}
     ],
     "utm": {
@@ -2265,11 +2288,11 @@
     },
     {
       "id": "media-facade",
-      "heading": "건물 외벽에 LED가 있다면",
-      "body": "커브드 LED에서는 관객이 보는 위치에 따라 입체감이 달라집니다. 먼저 주 시점과 화면 비율을 정합니다.",
-      "work": "그랜드 조선 부산 · 커브드 LED",
+      "heading": "호텔 외벽에 곡면 LED가 있다면",
+      "body": "같은 파도 영상도 보는 위치에 따라 입체감이 달라집니다. 먼저 관객이 서는 자리와 화면이 휘어진 방향을 확인합니다.",
+      "work": "그랜드 조선 부산 · 아나몰픽 미디어 파사드",
       "slug": "behance-04",
-      "needs": "화면 규격, 주요 관람 지점",
+      "needs": "화면 규격, 주요 관람 지점, 상영 일정",
       "purpose": "건축과 외벽을 미디어로 전환"
     },
     {
@@ -2347,15 +2370,15 @@
     {
       "slug": "media-facade",
       "eyebrow": "MEDIA FACADE",
-      "title": "건축과 외벽을 장면으로 전환합니다",
-      "short": "곡면 LED와 건축 외피에 맞춘 미디어 파사드 콘텐츠를 설계합니다.",
-      "description": "건축 외피, 곡면 LED, 비정형 표면을 영상과 빛의 캔버스로 설계합니다. 공간의 구조와 관객의 시점을 분석해 콘텐츠 기획, 제작, 설치, 운영까지 연결합니다.",
+      "title": "호텔 미디어 파사드 영상 제작",
+      "short": "호텔 모서리를 돌아 나오는 파도는 어디에서 봐야 가장 입체적으로 보일까요?",
+      "description": "SIA.HAUS는 관객이 서는 위치와 외벽 LED의 곡률에 맞춰 아나몰픽 영상을 제작합니다. 해운대에 있는 그랜드 조선 부산 호텔에서는 세로형 곡면 LED에 상영한 파도 영상을 연출했습니다.",
       "keywords": [
-        "미디어 파사드",
-        "건축 외피",
+        "호텔 미디어 파사드",
         "곡면 LED",
-        "아나몰픽",
-        "공공 공간"
+        "아나몰픽 영상",
+        "그랜드 조선 부산",
+        "입자 시뮬레이션"
       ],
       "related_slugs": [
         "behance-04",
@@ -2364,18 +2387,42 @@
       ],
       "faq": [
         [
-          "미디어 파사드는 어떤 공간에 적합한가요?",
-          "건축 외벽, 대형 LED, 곡면 디스플레이처럼 관람 거리와 시점이 중요한 공간에 적합합니다."
+          "그랜드 조선 부산에서 SIA.HAUS가 맡은 작업은 무엇인가요?",
+          "2025년 호텔 외벽 곡면 LED의 파도 영상에서 아나몰픽 비주얼 콘텐츠 연출을 맡았습니다. 같은 전광판의 다른 광고나 장비 설치는 이 사례에 포함하지 않습니다."
         ],
         [
-          "콘텐츠만 제작할 수 있나요?",
-          "기획과 콘텐츠 제작뿐 아니라 현장 설치와 운영을 고려한 제작 구조로 협의할 수 있습니다."
+          "기존 LED에 맞춰 영상만 제작할 수 있나요?",
+          "네. 기존 화면의 해상도와 비율, 재생 조건을 확인한 뒤 영상 제작 범위를 정합니다. 장비 설치나 현장 운영이 필요하다면 문의할 때 따로 알려주세요."
         ],
         [
-          "기존 화면 규격도 검토하나요?",
-          "화면 비율, 해상도, 시야각, 밝기와 운영 조건을 확인한 뒤 제작 범위를 제안합니다."
+          "곡면 LED에서는 어느 위치에서나 입체적으로 보이나요?",
+          "보는 방향과 거리에 따라 깊이감이 달라집니다. 주요 관람 지점을 먼저 정하고 그 시점에서 화면의 모서리와 영상 속 공간이 이어지는지 살펴봅니다."
+        ],
+        [
+          "견적과 제작 기간을 확인하려면 무엇이 필요한가요?",
+          "화면 규격과 영상 길이, 필요한 버전 수, 현장 테스트 여부와 희망 상영일을 알려주세요. 아직 정해지지 않은 항목은 비워 두셔도 됩니다."
         ]
-      ]
+      ],
+      "featured_project": "behance-04",
+      "brief_guide": {
+        "label": "제작 문의 전 확인할 세 가지",
+        "case_cta": "제작 과정과 크레딧 보기",
+        "brief_cta": "영상 제작 문의",
+        "items": [
+          [
+            "화면은 어떻게 생겼나요?",
+            "가로·세로 길이와 픽셀 해상도, 모서리가 휘어진 방향을 알려주세요. 규격을 모르면 건물 전체가 보이는 사진으로 시작해도 됩니다."
+          ],
+          [
+            "어디에서 보게 되나요?",
+            "길 건너 횡단보도나 호텔 진입로처럼 관객이 가장 많이 머무는 곳을 짚어주세요. 그 자리에서 찍은 사진이 시점과 거리를 파악하는 데 도움이 됩니다."
+          ],
+          [
+            "언제, 어떻게 상영하나요?",
+            "첫 상영일과 한 편의 길이, 반복 재생 여부를 알려주세요. 기존 LED에 영상만 필요한지, 현장 테스트까지 필요한지도 구분해 주세요."
+          ]
+        ]
+      }
     },
     {
       "slug": "immersive-exhibition",

@@ -99,6 +99,9 @@ def image_dimensions(src: str) -> str:
                     width = 1 + data[24] + (data[25] << 8) + (data[26] << 16)
                     height = 1 + data[27] + (data[28] << 8) + (data[29] << 16)
                     return f' width="{width}" height="{height}"'
+                if chunk == b"VP8L" and len(data) >= 25 and data[20] == 0x2f:
+                    bits = int.from_bytes(data[21:25], "little")
+                    return f' width="{(bits & 0x3fff) + 1}" height="{((bits >> 14) & 0x3fff) + 1}"'
                 if chunk == b"VP8 " :
                     marker = data.find(b"\x9d\x01\x2a")
                     if marker >= 0 and len(data) >= marker + 7:
@@ -138,7 +141,7 @@ def project_label(w: dict) -> str:
 
 def project_description(d: dict, w: dict, case_study: dict | None = None) -> str:
     """Use editorial copy when present, otherwise a truthful archive description."""
-    explicit = str(w.get("description") or ((case_study or {}).get("summary") or "")).strip()
+    explicit = str(w.get("description") or w.get("archive_note") or ((case_study or {}).get("summary") or "")).strip()
     if explicit:
         return explicit
     label = project_label(w)
@@ -279,7 +282,7 @@ def build_jsonld(d: dict, launched: bool) -> str:
 
     service_items = []
     for service in d.get("services", []):
-        service_url = s["url"] + "services/" + service["slug"]
+        service_url = service_url_for(s, service)
         service_items.append({
             "@type": "Service",
             "@id": service_url + "#service",
@@ -791,7 +794,7 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
         hub_cards.append(
             f'<article class="portfolio-hub-card"><div><h3>{esc(hub.get("title", ""))}</h3>'
             f'<p>{esc(hub.get("summary", ""))}</p></div><div><div class="portfolio-hub-projects">{"".join(project_links)}</div>'
-            f'<a class="portfolio-hub-cta" href="#brief">{esc(hub.get("cta", "관련 사례 보기"))} ↗</a></div></article>'
+            f'<a class="portfolio-hub-cta" href="{esc(hub.get("href", "#brief"))}">{esc(hub.get("cta", "관련 사례 보기"))} ↗</a></div></article>'
         )
     hub_cards_html = "".join(hub_cards)
 
@@ -805,7 +808,7 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
         campaign_cards.append(
             f'<article class="campaign-card"><span class="campaign-card-label">{esc(campaign.get("label", "CAMPAIGN"))}</span>'
             f'<h3>{esc(campaign.get("title", ""))}</h3><p>{esc(campaign.get("summary", ""))}</p>'
-            f'<div class="campaign-projects">{"".join(campaign_links)}<a href="#brief">{esc(campaign.get("cta", "문의 시작하기"))} ↗</a></div></article>'
+            f'<div class="campaign-projects">{"".join(campaign_links)}<a href="{esc(campaign.get("href", "#brief"))}">{esc(campaign.get("cta", "문의 시작하기"))} ↗</a></div></article>'
         )
     campaign_cards_html = "".join(campaign_cards)
 
@@ -1170,9 +1173,13 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
 
 # ─────────────────────── service landing pages ───────────────────────
 
+def service_url_for(site: dict, service: dict) -> str:
+    return site["url"] + "services/" + service["slug"] + ("/" if service.get("brief_guide") else "")
+
+
 def build_service_jsonld(d: dict, service: dict) -> str:
     s = d["site"]
-    url = s["url"] + "services/" + service["slug"]
+    url = service_url_for(s, service)
     graph = [
         {
             "@type": "Service",
@@ -1211,17 +1218,74 @@ def build_service_jsonld(d: dict, service: dict) -> str:
             ],
         },
     ]
+    if service.get("featured_project"):
+        work_id = s["url"] + "projects/" + service["featured_project"] + "/#work"
+        graph[1]["mentions"] = [{"@id": work_id}]
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=2)
+
+
+GUIDE_CSS = """
+main{padding-top:clamp(34px,5vw,76px)}
+main :is(h1,h2,h3,p,strong,a){word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+.featured-work{display:grid;grid-template-columns:1.06fr 1fr;gap:clamp(32px,5vw,74px);align-items:center}
+.featured-work h1{font-size:clamp(36px,4.65vw,68px);line-height:1.15;letter-spacing:-.065em;text-wrap:pretty;margin:18px 0 26px}
+.featured-work .service-lead{font-size:clamp(18px,1.65vw,25px);line-height:1.52;margin:0}
+.featured-work .service-definition{margin:16px 0 0;line-height:1.75}
+.featured-photo{display:block;min-width:0}.featured-photo img{width:100%;display:block;height:auto;aspect-ratio:1.08;object-fit:cover}
+.featured-photo span{font-size:13px;line-height:1.65;display:block;margin-top:10px;color:#555}
+.guide-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;margin-top:24px}
+.guide-links a{display:inline-flex;align-items:center;min-height:46px;font-size:14px;text-decoration:underline;text-underline-offset:5px}
+.guide-links a:first-child{padding:0 19px;background:#111;color:#fff;text-decoration:none}
+.featured-photo:hover span,.guide-links a:hover{opacity:.78}.brief-guide{margin-top:clamp(60px,7vw,105px);border-top:1px solid #aaa;padding-top:24px}
+.brief-guide h2{font-size:clamp(30px,3.7vw,56px);line-height:1.2;font-weight:400;letter-spacing:-.05em;margin:0 0 36px}
+.brief-guide ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin:0;padding:0;counter-reset:step}
+.brief-guide li{counter-increment:step;border-top:1px solid var(--service-line);padding-top:20px}
+.brief-guide h3:before{content:counter(step,decimal-leading-zero);display:block;font:12px/1.6 ui-monospace,monospace;color:#646464;margin-bottom:20px}
+.brief-guide h3{font-size:clamp(19px,1.6vw,24px);margin:0;line-height:1.4;font-weight:500;letter-spacing:-.04em}
+.brief-guide p{font-size:16px;color:#515151;line-height:1.78;margin:15px 0 0}
+.service-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-related-card strong{line-height:1.4}
+.service-faq h3{line-height:1.5}.service-cta a{font-size:14px}
+@media(max-width:900px){.featured-work,.brief-guide ol{grid-template-columns:1fr}.featured-work h1{max-width:10em;font-size:clamp(32px,10.2vw,58px)}.featured-photo img{aspect-ratio:1.35}.brief-guide h3:before{display:inline;margin-right:14px}.brief-guide p{margin-top:10px}}
+@media(max-width:600px){.service-related-grid{grid-template-columns:1fr}.service-cta{padding:26px}.featured-work .service-definition{font-size:15px}.featured-photo img{aspect-ratio:1.22;object-position:center 28%}.guide-links{gap:2px 14px}.guide-links a{font-size:13px}.guide-links a:first-child{padding:0 12px}.brief-guide h2{margin-bottom:24px}}
+"""
+
+
+def build_service_intro(service: dict, featured: dict, process_html: str, keywords_html: str) -> str:
+    guide = service.get("brief_guide")
+    if not guide:
+        return f'''<p class="service-kicker">{esc(service["eyebrow"])}</p>
+<h1>{esc(service["title"])}</h1>
+<p class="service-lead">{esc(service["short"])}</p>
+<p class="service-definition">{esc(service["description"])}</p>
+<div class="service-grid"><section class="service-panel"><h2>핵심 키워드</h2><ul>{keywords_html}</ul></section><section class="service-panel"><h2>제작 구조</h2><ul>{process_html}</ul></section><section class="service-panel"><h2>시작점</h2><ul><li><strong>프로젝트 브리프</strong><span>공간 · 일정 · 예산</span></li><li><strong>레퍼런스 검토</strong><span>목적 · 관객 · 매체</span></li><li><strong>제작 방향 제안</strong><span>범위 · 결과물</span></li></ul></section></div>'''
+    work_url = esc(featured["url"])
+    image = featured["image_url"]
+    steps = "".join(f'<li><h3>{esc(q)}</h3><p>{esc(a)}</p></li>' for q, a in guide["items"])
+    return f'''<section class="featured-work">
+<div><p class="service-kicker">{esc(service["eyebrow"])}</p>
+<h1>{esc(service["title"])}</h1>
+<p class="service-lead">{esc(service["short"])}</p>
+<p class="service-definition">{esc(service["description"])}</p>
+<div class="guide-links"><a href="/?service_tag={esc(service['slug'])}#brief">{esc(guide["brief_cta"])} ↗</a>
+<a href="{work_url}#process">{esc(guide["case_cta"])} ↗</a></div></div>
+<a class="featured-photo" href="{work_url}"><img src="{esc(asset_url(image))}"{image_dimensions(image)} alt="{esc(featured['media_blocks'][0]['alt'])}" fetchpriority="high" />
+<span>{esc(project_label(featured))} · {esc(featured["year"])} ↗</span></a>
+</section>
+<section class="brief-guide" id="guide"><h2>{esc(guide["label"])}</h2><ol>{steps}</ol></section>'''
 
 
 def build_service_html(d: dict, service: dict) -> str:
     s = d["site"]
     t = d["strings"]
-    url = s["url"] + "services/" + service["slug"]
+    url = service_url_for(s, service)
     title = f'{service["title"]} | SIA.HAUS'
     related = {w.get("slug"): w for w in d["work"]["items"] if w.get("slug")}
+    featured = related[service["featured_project"]] if service.get("brief_guide") else {}
+    share_image = featured.get("image_url") or s.get("image", "/og-default.svg")
     related_cards = []
     for slug in service.get("related_slugs", []):
+        if slug == featured.get("slug"):
+            continue
         w = related.get(slug)
         if not w:
             continue
@@ -1247,26 +1311,22 @@ def build_service_html(d: dict, service: dict) -> str:
 <meta property="og:url" content="{esc(url)}" />
 <meta property="og:title" content="{esc(title)}" />
 <meta property="og:description" content="{esc(service["description"])}" />
-<meta property="og:image" content="{esc(absolute_asset_url(s, s.get("image", "/og-default.svg")))}" />
+<meta property="og:image" content="{esc(absolute_asset_url(s, share_image))}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="{esc(title)}" />
 <meta name="twitter:description" content="{esc(service["description"])}" />
-<meta name="twitter:image" content="{esc(absolute_asset_url(s, s.get("image", "/og-default.svg")))}" />
+<meta name="twitter:image" content="{esc(absolute_asset_url(s, share_image))}" />
 <script type="application/ld+json">{build_service_jsonld(d, service)}</script>
 <script defer src="/site-analytics.js?v={BUILD_VERSION}"></script>
 <style>
 :root{{--service-bg:#f7f7f5;--service-line:rgba(0,0,0,.12);--service-muted:#666;--service-black:#050505}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--service-bg);color:#111;font-family:Inter,Arial,sans-serif}}a{{color:inherit;text-decoration:none}}.wrap{{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}}header{{height:64px;border-bottom:1px solid var(--service-line);background:rgba(255,255,255,.92);display:flex;align-items:center}}header .wrap{{width:100%;display:flex;justify-content:space-between;align-items:center}}.logo{{font-weight:600;font-size:14px}}nav{{display:flex;gap:22px;font-size:13px;color:#666}}main{{padding:clamp(72px,10vw,150px) 0 0}}.service-kicker{{font:500 11px/1.4 ui-monospace,monospace;letter-spacing:.18em;color:#666}}h1{{max-width:900px;margin:18px 0 24px;font-size:clamp(44px,7vw,96px);line-height:.95;letter-spacing:-.06em;font-weight:300}}.service-lead{{max-width:780px;font-size:clamp(18px,2vw,27px);line-height:1.55;color:#333}}.service-definition{{max-width:720px;margin-top:26px;font-size:16px;line-height:1.8;color:#555}}.service-grid{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--service-line);margin-top:80px}}.service-panel{{background:var(--service-bg);padding:26px;min-height:210px}}.service-panel h2{{font-size:21px;font-weight:400;margin:0 0 20px}}.service-panel ul{{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}}.service-panel li{{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--service-line);padding-top:11px}}.service-panel li span{{font:11px ui-monospace,monospace;color:#777}}.service-related{{padding:clamp(80px,10vw,150px) 0 0}}.section-label{{font:500 11px/1.4 ui-monospace,monospace;letter-spacing:.18em;color:#666}}.service-related h2,.service-faq h2{{font-size:clamp(32px,5vw,62px);font-weight:300;letter-spacing:-.05em;margin:14px 0 34px}}.service-related-grid{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}.service-related-card{{background:#fff;border:1px solid var(--service-line);display:flex;flex-direction:column;min-height:100%}}.service-related-media{{aspect-ratio:16/10;background:#e8e8e6;overflow:hidden}}.service-related-media img{{width:100%;height:100%;object-fit:cover;display:block}}.service-related-card>div:last-child{{padding:18px;display:flex;flex-direction:column;gap:9px}}.service-related-card span{{font:10px ui-monospace,monospace;color:#777}}.service-related-card strong{{font-size:20px;font-weight:400;line-height:1.15}}.service-faq{{padding:clamp(80px,10vw,150px) 0 0}}.service-faq-item{{border-top:1px solid var(--service-line);padding:22px 0;display:grid;grid-template-columns:1fr 1fr;gap:28px}}.service-faq-item h3{{margin:0;font-size:20px;font-weight:400}}.service-faq-item p{{margin:0;color:#555;line-height:1.75}}.service-cta{{margin:clamp(80px,10vw,150px) 0 0;padding:38px;background:#050505;color:#fff;display:flex;justify-content:space-between;gap:24px;align-items:center}}.service-cta-copy{{display:flex;flex-direction:column;gap:10px}}.service-cta h2{{margin:0;font-size:clamp(26px,4vw,50px);font-weight:300;letter-spacing:-.05em}}.service-cta-note{{margin:0;color:rgba(255,255,255,.7);font-size:12px}}.service-cta a{{border:1px solid rgba(255,255,255,.55);padding:13px 18px;font-size:12px;white-space:nowrap}}footer{{margin-top:120px;padding:32px 0;border-top:1px solid var(--service-line);font-size:12px;color:#666}}@media(max-width:820px){{nav{{gap:14px;overflow-x:auto;white-space:nowrap}}.service-grid,.service-related-grid{{grid-template-columns:1fr}}.service-faq-item{{grid-template-columns:1fr;gap:10px}}.service-cta{{display:block}}.service-cta a{{display:inline-block;margin-top:24px}}}}
-</style>
+{GUIDE_CSS if featured else ""}</style>
 </head>
 <body>
 <header><div class="wrap"><a class="logo" href="/">SIA.HAUS</a><nav><a href="/">홈</a><a href="/#work">실적</a><a href="/#services">서비스</a><a href="/#brief">문의</a></nav></div></header>
 <main><div class="wrap">
-<p class="service-kicker">{esc(service["eyebrow"])}</p>
-<h1>{esc(service["title"])}</h1>
-<p class="service-lead">{esc(service["short"])}</p>
-<p class="service-definition">{esc(service["description"])}</p>
-<div class="service-grid"><section class="service-panel"><h2>핵심 키워드</h2><ul>{keywords_html}</ul></section><section class="service-panel"><h2>제작 구조</h2><ul>{process_html}</ul></section><section class="service-panel"><h2>시작점</h2><ul><li><strong>프로젝트 브리프</strong><span>공간 · 일정 · 예산</span></li><li><strong>레퍼런스 검토</strong><span>목적 · 관객 · 매체</span></li><li><strong>제작 방향 제안</strong><span>범위 · 결과물</span></li></ul></section></div>
+{build_service_intro(service, featured, process_html, keywords_html)}
 <section class="service-related"><p class="section-label">RELATED PROJECTS</p><h2>관련 프로젝트</h2><div class="service-related-grid">{"".join(related_cards)}</div></section>
 <section class="service-faq"><p class="section-label">FAQ</p><h2>자주 묻는 질문</h2>{faq_html}</section>
 <section class="service-cta"><div class="service-cta-copy"><h2>프로젝트의 출발점을 보내주세요</h2><p class="service-cta-note">영업일 기준 2일 안에 1차 회신드립니다.</p></div><a href="/?service_tag={esc(service["slug"])}#brief">프로젝트 브리프 작성 ↗</a></section>
@@ -1330,6 +1390,20 @@ def build_project_jsonld(d: dict, w: dict) -> str:
         if section_map.get(label):
             properties.append({"@type": "PropertyValue", "name": label, "value": section_map[label]})
     work["additionalProperty"] = properties
+    if w.get("featured_case"):
+        work.pop("producer", None)
+        work.pop("additionalProperty", None)
+        work["about"] = {"@id": s["url"] + "projects/" + w["featured_case"] + "/#work"}
+    if w.get("venue"):
+        # A display venue does not identify the commissioning client or the production site.
+        work.pop("locationCreated", None)
+        work.pop("producer", None)
+        work.pop("temporalCoverage", None)
+        work.pop("additionalProperty", None)
+        work["contentLocation"] = {"@type": "Place", "name": section_map["장소"]}
+        work["about"] = section_map["범위"]
+        work["creditText"] = section_map["역할"] + " / " + section_map["공개 크레딧"]
+        work["keywords"] = [w["venue"], w["category"], section_map["역할"], section_map["범위"]]
     if w.get("source"):
         work["citation"] = w["source"]
 
@@ -1398,6 +1472,10 @@ def build_project_html(d: dict, w: dict, locales: list, launched: bool) -> str:
     for label, value in [("클라이언트", w.get("client")), ("분류", w.get("category", "PROJECT")), ("연도", w.get("year")), ("공간·맥락", w.get("context"))]:
         if value:
             fact_rows.append(f'<div><dt>{esc(label)}</dt><dd>{esc(value)}</dd></div>')
+    if w.get("venue"):
+        role = next(x["text"] for x in case_study["sections"] if x["label"] == "역할")
+        fact_rows.insert(0, f'<div><dt>상영 장소</dt><dd>{esc(w["venue"])}</dd></div>')
+        fact_rows.append(f'<div><dt>담당</dt><dd>{esc(role)}</dd></div>')
     project_facts_html = f'<dl class="project-facts">{"".join(fact_rows)}</dl>' if fact_rows else ""
     eyebrow_labels = {
         "featured-case": t.get("project_type_featured", "FEATURED CASE STUDY"),
@@ -1406,7 +1484,15 @@ def build_project_html(d: dict, w: dict, locales: list, launched: bool) -> str:
     }
     project_eyebrow = eyebrow_labels[project_type]
     contact_subject = f'{display_title} 프로젝트 문의'
-    contact_cta = (f'<a class="project-contact-cta" href="/#brief">'
+    service_slug = w.get("service_slug")
+    brief_url = f'/?service_tag={esc(service_slug)}#brief' if service_slug else '/#brief'
+    guide_link = (f'<a class="project-source-link" href="/services/{esc(service_slug)}/#guide">'
+                  f'{esc(w["service_link"])} ↗</a>') if service_slug else ""
+    process_link = (f'<a class="project-source-link" href="#process">{esc(w["case_link"])} ↓</a>') if service_slug else ""
+    if w.get("featured_case"):
+        process_link = (f'<a class="project-source-link" href="/projects/{esc(w["featured_case"])}/">'
+                        f'{esc(w["case_link"])} ↗</a>')
+    contact_cta = (f'<a class="project-contact-cta" href="{brief_url}">'
                    f'{esc(t["cta_contact"])} ↗</a>')
 
     source_url = (w.get("source") or "").strip()
@@ -1444,14 +1530,14 @@ def build_project_html(d: dict, w: dict, locales: list, launched: bool) -> str:
                 f'<video{poster_attr} muted loop playsinline preload="{preload}" '
                 f'data-autoplay="true" aria-label="{esc(media_label)} · {esc(role_label)}">{video_sources_html(embed_url)}</video></div>')
 
-    def _image_stage(src: str, index: int, total: int, loading: str = "lazy") -> str:
+    def _image_stage(src: str, index: int, total: int, loading: str = "lazy", caption: str = "") -> str:
         if project_type == "rich-gallery":
             role = intro_label if index < 4 else (process_label if index < min(12, total) else output_label)
             alt = f"{media_label} · {role} 이미지 {index + 1}"
         else:
             role = "대표 이미지" if index == 0 else "프로젝트 이미지"
             alt = f"{media_label} · {role} {index + 1}"
-        return (f'<div class="proj-media-stage"><img src="{esc(asset_url(src))}"{image_dimensions(src)} alt="{esc(alt)}" '
+        return (f'<div class="proj-media-stage"><img src="{esc(asset_url(src))}"{image_dimensions(src)} alt="{esc(caption or alt)}" '
                 f'loading="{loading}" decoding="async" sizes="100vw" /></div>')
 
     def _chapter(label: str, items: list[str]) -> str:
@@ -1498,7 +1584,7 @@ def build_project_html(d: dict, w: dict, locales: list, launched: bool) -> str:
             else:
                 src = str(b.get("src") or "").strip()
                 if src:
-                    stages.append(_image_stage(src, i, total_blocks, "eager" if i == 0 else "lazy"))
+                    stages.append(_image_stage(src, i, total_blocks, "eager" if i == 0 else "lazy", b.get("alt", "")))
         proj_media = _collapse(stages)
     else:
         media_parts = []
@@ -1521,7 +1607,8 @@ def build_project_html(d: dict, w: dict, locales: list, launched: bool) -> str:
     case_study_html = ""
     if case_study and not archive_only:
         case_sections = "".join(f'<div class="case-detail-item"><span class="case-detail-label">{esc(x.get("label", ""))}</span><p>{esc(x.get("text", ""))}</p></div>' for x in case_study.get("sections", []))
-        case_study_html = f'''<section class="project-case-study"><div class="wrap"><p class="eyebrow">CASE STUDY</p><h2>{esc(case_study.get("title", display_title))}</h2><p class="case-detail-summary">{esc(case_study.get("summary", ""))}</p><div class="case-detail-grid">{case_sections}</div><a class="project-contact-cta" href="/#brief">프로젝트 브리프 작성 ↗</a><p class="project-contact-note">영업일 기준 2일 안에 1차 회신드립니다.</p></div></section>'''
+        process_id = ' id="process"' if service_slug else ""
+        case_study_html = f'''<section class="project-case-study"{process_id}><div class="wrap"><p class="eyebrow">CASE STUDY</p><h2>{esc(case_study.get("title", display_title))}</h2><p class="case-detail-summary">{esc(case_study.get("summary", ""))}</p><div class="case-detail-grid">{case_sections}</div><a class="project-contact-cta" href="{brief_url}">프로젝트 브리프 작성 ↗</a>{guide_link}<p class="project-contact-note">영업일 기준 2일 안에 1차 회신드립니다.</p></div></section>'''
 
     items = [x for x in d["work"]["items"] if x.get("slug")]
     idx = next((i for i, x in enumerate(items) if x["slug"] == slug), 0)
@@ -1540,6 +1627,13 @@ def build_project_html(d: dict, w: dict, locales: list, launched: bool) -> str:
         f'<a class="proj-nav-link" href="/projects/{next_item["slug"]}/">'
         f'{esc(next_label)} \u2192</a>'
     ) if next_item else '<span></span>'
+    case_styles = """
+.proj-hero h1.proj-client{font-size:clamp(37px,4.55vw,74px)!important;line-height:1.15!important;text-wrap:pretty;word-break:keep-all}
+.proj-hero .proj-main .project-actions{gap:10px 18px}.proj-hero .project-actions a{display:inline-flex;align-items:center;min-height:44px}
+.project-case-study#process{scroll-margin-top:32px;padding-top:64px}.project-case-study#process h2{line-height:1.2;max-width:24ch;text-wrap:balance}
+#process .project-source-link{padding:14px 16px}#process .case-detail-item{word-break:keep-all}#process .project-contact-cta{padding:14px 16px}
+@media(max-width:600px){.proj-hero .proj-main .project-actions{gap:2px 16px}.proj-hero h1.proj-client{font-size:clamp(34px,9vw,44px)!important}}
+""" if service_slug else ""
     project_social_image = absolute_asset_url(s, image_url or (gallery_images[0] if gallery_images else "") or "/og-default.svg")
     if project_type == "archive":
         related_cards = "".join(
@@ -1639,7 +1733,7 @@ def build_project_html(d: dict, w: dict, locales: list, launched: bool) -> str:
   .proj-summary{{margin-top:30px}}
   .project-actions{{margin-top:26px}}
   .proj-media-wrap{{margin-top:0}}
-}}</style>
+}}{case_styles}</style>
 <link rel="stylesheet" href="/theme-v2.css?v={BUILD_VERSION}" />
 {ANALYTICS_TAGS}
 </head>
@@ -1664,7 +1758,7 @@ def build_project_html(d: dict, w: dict, locales: list, launched: bool) -> str:
         <div class="project-actions">
           <a class="back-link" href="/#work">\u2190 {esc(t["nav_work"])}</a>
           {contact_cta}
-          {source_cta}
+          {process_link}{guide_link}{source_cta}
         </div>
       </div>
       <div class="proj-summary">{desc_html}{project_facts_html}</div>
@@ -1754,7 +1848,10 @@ def build_llms(d: dict, launched: bool) -> str:
     if d.get("services"):
         lines += ["## 서비스", ""]
         for service in d["services"]:
-            lines += [f'### {service["title"]}', "", service["description"], f'- URL: {s["url"]}services/{service["slug"]}', ""]
+            lines += [f'### {service["title"]}', "", service["description"], f'- URL: {service_url_for(s, service)}', ""]
+            guide = service.get("brief_guide")
+            if guide:
+                lines += [guide["label"]] + [f'- {q} {a}' for q, a in guide["items"]] + [""]
 
     lines += ["## 제작 방식 비교와 발주 준비", ""]
     for row in d.get("project_guide", []):
@@ -1770,7 +1867,8 @@ def build_llms(d: dict, launched: bool) -> str:
             summary = next((c.get("summary") for c in d.get("case_studies", {}).get("items", [])
                             if c.get("slug") == w.get("slug")), None)
             description = " ".join((summary or description).split())
-        lines.append(f'- [{label}]({s["url"]}projects/{w["slug"]}/) — {description}')
+        if not w.get("featured_case"):
+            lines.append(f'- [{label}]({s["url"]}projects/{w["slug"]}/) — {description}')
     lines.append("")
 
     if d.get("case_studies", {}).get("items"):
@@ -1870,7 +1968,7 @@ def main() -> int:
     project_urls = []
     for d2 in docs:
         for service2 in d2.get("services", []):
-            service_urls.append(d2["site"]["url"] + "services/" + service2["slug"])
+            service_urls.append(service_url_for(d2["site"], service2))
 
         case_by_slug2 = {c.get("slug"): c for c in d2.get("case_studies", {}).get("items", [])}
         for w2 in d2["work"]["items"]:

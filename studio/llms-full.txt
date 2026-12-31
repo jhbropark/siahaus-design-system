@@ -24,10 +24,10 @@
 - [사례: ARIA · 키네틱 디스플레이](https://www.sia.haus/projects/behance-03/)
 - 문의 준비: 디스플레이 구조, 전달할 메시지. [프로젝트 브리프](https://www.sia.haus/?service_tag=ai-graphics#brief)
 
-### 건물 외벽에 LED가 있다면
-커브드 LED에서는 관객이 보는 위치에 따라 입체감이 달라집니다. 먼저 주 시점과 화면 비율을 정합니다.
-- [사례: 그랜드 조선 부산 · 커브드 LED](https://www.sia.haus/projects/behance-04/)
-- 문의 준비: 화면 규격, 주요 관람 지점. [프로젝트 브리프](https://www.sia.haus/?service_tag=media-facade#brief)
+### 호텔 외벽에 곡면 LED가 있다면
+같은 파도 영상도 보는 위치에 따라 입체감이 달라집니다. 먼저 관객이 서는 자리와 화면이 휘어진 방향을 확인합니다.
+- [사례: 그랜드 조선 부산 · 아나몰픽 미디어 파사드](https://www.sia.haus/projects/behance-04/)
+- 문의 준비: 화면 규격, 주요 관람 지점, 상영 일정. [프로젝트 브리프](https://www.sia.haus/?service_tag=media-facade#brief)
 
 ### 벽이나 사물에 빛을 비추려면
 LED를 설치하는 대신 표면에 영상을 투사합니다. 주변 밝기와 투사 거리, 표면의 굴곡을 먼저 확인합니다.
@@ -87,17 +87,20 @@ LED를 설치하는 대신 표면에 영상을 투사합니다. 주변 밝기와
 - 접근: 키네틱 디스플레이와 AI GRAPHICS를 결합해 기술과 인간의 공존을 하나의 장면으로 구성했습니다.
 - 결과: 강남 코엑스 Smart Life Week 2025에서 공개되었습니다.
 
-### Grand Josun Busan: 건축과 빛이 만나는 외벽
-- URL: https://www.sia.haus/projects/behance-04
-- 요약: 해운대의 장소성과 커브드 LED 미디어파사드를 결합해, 자연의 흐름과 도시의 빛이 교차하는 공공 시각 경험을 제안했습니다.
-- 역할: 커브드 LED 미디어파사드용 아나몰픽 비주얼 콘텐츠 연출
-- 범위: Grand Josun Busan 호텔 외벽 미디어파사드
+### 그랜드 조선 부산 아나몰픽 미디어 파사드
+- URL: https://www.sia.haus/projects/behance-04/
+- 요약: SIA.HAUS는 2025년 그랜드 조선 부산(Grand Josun Busan) 호텔 외벽의 곡면 LED에 상영한 아나몰픽 비주얼 콘텐츠를 연출했습니다. 해운대의 파도가 부서지는 순간을 수많은 입자가 모였다가 흩어지는 움직임으로 표현했습니다.
+- 역할: SIA.HAUS · 아나몰픽 비주얼 콘텐츠 연출
+- 장소: 부산 해운대 · 그랜드 조선 부산(Grand Josun Busan)
+- 범위: 호텔 외벽의 세로형 곡면 LED에 상영한 파도 영상
+- 기획: ‘A fleeting moment’는 파도가 부서지는 찰나를 가리킵니다. 입자가 모였다가 흩어지며 파도가 밀려오고 빠져나가는 리듬을 만들었습니다.
+- 화면 설계: 건물 모서리를 따라 휘어진 화면에서 파도가 입체적으로 보이도록 아나몰픽 효과를 설계했습니다.
+- 입자 시뮬레이션: 유체의 흐름에 따라 움직이던 입자가 부딪치며 어떻게 퍼지는지, 밀도와 속도를 바꿔 가며 테스트했습니다.
+- 테스트 프레임: 3D 화면에서 건물과 곡면 디스플레이의 형태, 카메라의 위치를 함께 확인할 수 있습니다.
+- 공개 크레딧: Proposal: VERS / Art Director: Hwang Yougeun
 - 일정: 2025년
-- 장소: Grand Josun Busan · 해운대
-- 근거 범위: 현재 페이지의 프로젝트 설명과 공개 미디어 기준
-- 목표: 호텔 외벽을 단순한 디스플레이가 아닌 장소 경험의 일부로 전환합니다.
-- 접근: 커브드 LED의 구조와 해운대의 장소적 맥락을 고려해 아나몰픽 비주얼 콘텐츠를 연출했습니다.
-- 결과: Grand Josun Busan 외벽 미디어파사드 프로젝트로 공개되었습니다.
+- [호텔 미디어 파사드 영상 제작과 발주 안내](https://www.sia.haus/services/media-facade/)
+- [프로젝트 문의](https://www.sia.haus/?service_tag=media-facade#brief)
 
 ### 서울의 맥박: 도시에 생명력을 더하는 장면
 - URL: https://www.sia.haus/projects/behance-05
