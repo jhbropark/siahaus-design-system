@@ -1103,6 +1103,7 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
         <p class="eyebrow">{esc(d["brief"]["eyebrow"])}</p>
         <h2>{esc(d["brief"]["title"])}</h2>
         <p class="lead">{esc(d["brief"]["lead"])}</p>
+        <p style="margin-top:16px"><a href="/project-budget" style="text-decoration:underline;text-underline-offset:4px">미디어 파사드 예산 계산과 발주 가이드 ↗</a></p>
       </div>
       {brief_form}
     </div>
@@ -1952,7 +1953,7 @@ def main() -> int:
             raise SystemExit(f"실행 스크립트가 들어갔습니다: {m.group(0)}")
 
         out[path + "index.html"] = doc
-        out[path + "llms.txt"] = build_llms(d, launched)
+        out[path + "llms.txt"] = build_llms(d, launched).rstrip() + "\n\n" + "## 제작 예산과 발주 자료\n\n- [미디어 파사드 예산 계산기](https://www.sia.haus/project-budget)\n- [미디어 파사드 견적서, 제작비와 현장비를 어떻게 비교할까요?](https://www.sia.haus/media-facade-cost)\n- [건물 외벽 프로젝션 매핑, 첫 테스트 전에 필요한 자료](https://www.sia.haus/projection-spec)\n"
         out[path + "privacy/index.html"] = build_privacy_html(d, locales)
 
         # 서비스별 SEO 랜딩 페이지 생성
@@ -1985,7 +1986,8 @@ def main() -> int:
         for w2 in d2["work"]["items"]:
             if w2.get("slug") and project_is_indexable(d2, w2):
                 project_urls.append(d2["site"]["url"] + "projects/" + w2["slug"] + "/" )
-    out["sitemap.xml"] = build_sitemap(locales, today, project_urls + service_urls)
+    resource_urls = ["https://www.sia.haus/project-budget","https://www.sia.haus/media-facade-cost","https://www.sia.haus/projection-spec"]
+    out["sitemap.xml"] = build_sitemap(locales, today, project_urls + service_urls + resource_urls)
 
     if not check_only:
         for name, text in out.items():

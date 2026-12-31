@@ -265,3 +265,9 @@ VARIS는 SIA.HAUS가 운영하는 AI GRAPHICS 교육 브랜드입니다. SIA.HAU
 
 - 이메일: sia@sia.haus
 - 주소: 서울특별시 마포구 매봉산로 75 동아디지털미디어센터(DDMC) 18층, 03926
+
+## 제작 예산과 발주 자료
+
+- [미디어 파사드 예산 계산기](https://www.sia.haus/project-budget)
+- [미디어 파사드 견적서, 제작비와 현장비를 어떻게 비교할까요?](https://www.sia.haus/media-facade-cost)
+- [건물 외벽 프로젝션 매핑, 첫 테스트 전에 필요한 자료](https://www.sia.haus/projection-spec)
