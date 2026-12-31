@@ -148,7 +148,8 @@ def project_description(d: dict, w: dict, case_study: dict | None = None) -> str
     category = str(w.get("category") or "PROJECT").strip()
     year = str(w.get("year") or "").strip()
     year_text = f" {year}년" if year else ""
-    return f"SIA.HAUS의{year_text} {category} 프로젝트 아카이브입니다. {label}의 이미지와 제작 기록을 소개합니다."
+    category_text = f" {category}" if category and category != "PROJECT" else ""
+    return f"SIA.HAUS의{year_text}{category_text} 프로젝트 아카이브입니다. {label}의 이미지와 제작 기록을 소개합니다."
 
 
 def project_is_indexable(d: dict, w: dict) -> bool:
@@ -724,7 +725,8 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
                    f'</div>')
         inner = f'{media}{overlay}'
         if url:
-            return f'<a class="work-card" href="{esc(url)}" aria-label="{esc(label + " 프로젝트 상세 보기")}">{inner}</a>'
+            suffix = " 상세 보기" if label.endswith("프로젝트") else " 프로젝트 상세 보기"
+            return f'<a class="work-card" href="{esc(url)}" aria-label="{esc(label + suffix)}">{inner}</a>'
         return f'<div class="work-card">{inner}</div>'
 
     selected_slugs = set(d.get("selected_work_slugs", []))
@@ -829,7 +831,16 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
 
     brief_data = d.get("brief", {})
     brief_options = "".join(f'<option value="{esc(x)}">{esc(x)}</option>' for x in brief_data.get("purposes", []))
-    budget_options = "".join(f'<option value="{esc(x)}">{esc(x)}</option>' for x in ["5천만원 미만", "5천만원–1억원", "1억–3억원", "3억원 이상"])
+    # Keep the existing submission values separate from the displayed amounts.
+    budget_options = "".join(
+        f'<option value="{esc(value)}">{esc(label)}</option>'
+        for value, label in [
+            ("5천만원 미만", "5천만 원 미만"),
+            ("5천만원–1억원", "5천만 원–1억 원"),
+            ("1억–3억원", "1억 원–3억 원"),
+            ("3억원 이상", "3억 원 이상"),
+        ]
+    )
     timeline_options = "".join(f'<option value="{esc(x)}">{esc(x)}</option>' for x in ["3개월 이내", "3–6개월", "6개월 이후"])
     decision_options = "".join(f'<option value="{esc(x)}">{esc(x)}</option>' for x in ["아이디어 검토", "내부 논의 중", "예산·일정 확정", "제작사 선정 단계"])
     brief_action = "https://formspree.io/f/xaeqleva"

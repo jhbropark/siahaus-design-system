@@ -4,14 +4,14 @@
 
 ## 네 단계를 한 팀이 맡습니다
 
-SIA.HAUS의 파이프라인은 기획, 프리프로덕션, 프로덕션, 운영 네 단계이며 외주 분할 없이 한 팀이 전 구간을 담당합니다. 콘텐츠 제작과 현장 설치, 이후 운영까지 책임 주체가 나뉘지 않아 일정과 품질 관리가 한 곳에서 이루어집니다.
+SIA.HAUS의 파이프라인은 기획, 프리프로덕션, 프로덕션, 운영 네 단계이며 외주 분할 없이 한 팀이 전 구간을 담당합니다. 콘텐츠 제작과 현장 설치, 이후 운영까지 책임 주체가 나뉘지 않아 일정과 품질 관리가 한곳에서 이루어집니다.
 
 ## 만들고 싶은 경험에서 시작합니다
 
 - **브랜드 경험을 공간으로 확장** (Brand Experience) — 브랜드의 메시지와 제품을 공간·전시·팝업의 시각 경험으로 확장합니다.
 - **건축과 외벽을 미디어로 전환** (Spatial Media) — 건축 외피, 곡면 LED, 비정형 표면을 영상과 빛의 캔버스로 설계합니다.
 - **관객이 참여하는 전시 만들기** (Immersive Exhibition) — 몰입형 전시와 인터랙티브 콘텐츠로 방문자의 동선과 체험을 설계합니다.
-- **도시와 공공 공간에 장면 만들기** (Public Experience) — 도시·공공 공간의 장소성과 반복 방문을 만드는 미디어 콘텐츠를 제작합니다.
+- **도시와 공공 공간에 장면 만들기** (Public Experience) — 도시·공공 공간의 장소성을 살리고 재방문을 유도하는 미디어 콘텐츠를 제작합니다.
 - **아이디어를 실제 결과물로 구현** (3D · VFX · A/V) — 3D·VFX·모션·사운드·실시간 시스템으로 제작과 운영까지 연결합니다.
 
 ## 서비스
@@ -89,56 +89,56 @@ LED를 설치하는 대신 표면에 영상을 투사합니다. 주변 밝기와
 
 - [2026 Kim Tschang-Yeul Atelier](https://www.sia.haus/projects/behance-01) — 본 작업은 완성된 결과물로서의 물방울에 머무르지 않고, 시간의 흐름을 거슬러 변화하는 물방울의 밀도와 움직임을 통해 1980년대 김창열 화백이 가장 치열하게 몰두했던 창작의 순간을 감각적으로 복원합니다.
 - [ARFA: 첫 번째 자체 IP 갤러리 프로젝트](https://www.sia.haus/projects/behance-02) — SIA.HAUS의 BEHANCE 프로젝트 아카이브입니다. ARFA: 첫 번째 자체 IP 갤러리 프로젝트의 이미지와 제작 기록을 소개합니다.
-- [ARIA: AI 도시, 미래 서울](https://www.sia.haus/projects/behance-03) — 강남 코엑스에서 열린 Smart Life Week 2025에서 선보인 본 프로젝트는‘AI 도시, 미래 서울’을 주제로,기술과 인간이 공존하는 새로운 도시의 모습을 시각적으로 표현했습니다.
+- [ARIA: AI 도시, 미래 서울](https://www.sia.haus/projects/behance-03) — 강남 코엑스에서 열린 Smart Life Week 2025에서 선보인 본 프로젝트는 ‘AI 도시, 미래 서울’을 주제로 기술과 인간이 공존하는 새로운 도시의 모습을 시각적으로 표현했습니다.
 - [그랜드 조선 부산 아나몰픽 미디어 파사드](https://www.sia.haus/projects/behance-04/) — SIA.HAUS는 2025년 그랜드 조선 부산(Grand Josun Busan) 호텔 외벽의 곡면 LED에 상영한 아나몰픽 비주얼 콘텐츠를 연출했습니다. 해운대의 파도가 부서지는 순간을 수많은 입자가 모였다가 흩어지는 움직임으로 표현했습니다.
-- [서울의 맥박: 도시에 생명력을 더하는 장면](https://www.sia.haus/projects/behance-05) — 2026년 붉은 말의 해를 상징하는 꽃으로 이루어진 말 가족은, 삭막한 도심에 생명력과 온기를 불어넣는 존재입니다. 말의 역동적인 에너지는 정체된 도시 풍경에 활기를 더하며, 전통 위에 새로운 희망이 피어나는 서울의 조화를 시각화한 작품입니다.
-- [가평 더 — 힐링스테이파크 9Block](https://www.sia.haus/projects/project-01) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 가평 더 — 힐링스테이파크 9Block의 이미지와 제작 기록을 소개합니다.
-- [광명동굴 레인보우 — 팩토리](https://www.sia.haus/projects/project-02) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 광명동굴 레인보우 — 팩토리의 이미지와 제작 기록을 소개합니다.
-- [기아 EV6 — 그린랜드](https://www.sia.haus/projects/project-07) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 기아 EV6 — 그린랜드의 이미지와 제작 기록을 소개합니다.
-- [기아 EV6 — 비비드 시드니 2023](https://www.sia.haus/projects/project-08) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 기아 EV6 — 비비드 시드니 2023의 이미지와 제작 기록을 소개합니다.
-- [기아 EV6 — 팝업스토어](https://www.sia.haus/projects/project-09) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 기아 EV6 — 팝업스토어의 이미지와 제작 기록을 소개합니다.
-- [기장 카페 — 마리솔 프로젝션 맵핑](https://www.sia.haus/projects/project-10) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 기장 카페 — 마리솔 프로젝션 맵핑의 이미지와 제작 기록을 소개합니다.
-- [뉴발란스 플래그쉽 — 강남점](https://www.sia.haus/projects/project-11) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 뉴발란스 플래그쉽 — 강남점의 이미지와 제작 기록을 소개합니다.
-- [대만 ACTIVA — 타이난](https://www.sia.haus/projects/project-12) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 대만 ACTIVA — 타이난의 이미지와 제작 기록을 소개합니다.
-- [대명 오션월드 — 라이팅 페스티벌](https://www.sia.haus/projects/project-13) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 대명 오션월드 — 라이팅 페스티벌의 이미지와 제작 기록을 소개합니다.
-- [더현대 서울 — 엔트로피 오브 네이처](https://www.sia.haus/projects/project-14) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 더현대 서울 — 엔트로피 오브 네이처의 이미지와 제작 기록을 소개합니다.
-- [덕평휴게소 — 별빛정원우주](https://www.sia.haus/projects/project-15) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 덕평휴게소 — 별빛정원우주의 이미지와 제작 기록을 소개합니다.
-- [롯데백화점 본점 — 미디어파사드 2023](https://www.sia.haus/projects/project-16) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 롯데백화점 본점 — 미디어파사드 2023의 이미지와 제작 기록을 소개합니다.
-- [롯데월드몰 에비뉴엘 — CLUSTER](https://www.sia.haus/projects/project-17) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 롯데월드몰 에비뉴엘 — CLUSTER의 이미지와 제작 기록을 소개합니다.
-- [베니스 — 비엔날레](https://www.sia.haus/projects/project-18) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 베니스 — 비엔날레의 이미지와 제작 기록을 소개합니다.
-- [별마당 도서관 — 빛의도시](https://www.sia.haus/projects/project-19) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 별마당 도서관 — 빛의도시의 이미지와 제작 기록을 소개합니다.
-- [부산 사상역 — 프로젝션 맵핑](https://www.sia.haus/projects/project-21) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 부산 사상역 — 프로젝션 맵핑의 이미지와 제작 기록을 소개합니다.
-- [샌프란시스코 LUX — SOUND ROOM](https://www.sia.haus/projects/project-22) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 샌프란시스코 LUX — SOUND ROOM의 이미지와 제작 기록을 소개합니다.
-- [서울라이트 — 광화](https://www.sia.haus/projects/project-23) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 서울라이트 — 광화의 이미지와 제작 기록을 소개합니다.
-- [서울라이트 광화 — 2023](https://www.sia.haus/projects/project-24) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 서울라이트 광화 — 2023의 이미지와 제작 기록을 소개합니다.
-- [송도컨벤시아 스마트마이스 — 라운지](https://www.sia.haus/projects/project-25) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 송도컨벤시아 스마트마이스 — 라운지의 이미지와 제작 기록을 소개합니다.
-- [수원 스마트시티 — 소통박스](https://www.sia.haus/projects/project-26) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 수원 스마트시티 — 소통박스의 이미지와 제작 기록을 소개합니다.
-- [수원화성 — AI GRAPHICS쇼](https://www.sia.haus/projects/project-27) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 수원화성 — AI GRAPHICS쇼의 이미지와 제작 기록을 소개합니다.
-- [순천시 관광안내소 — CMS 2023](https://www.sia.haus/projects/project-28) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 순천시 관광안내소 — CMS 2023의 이미지와 제작 기록을 소개합니다.
-- [순천시청 홀로그램 — 디스플레이](https://www.sia.haus/projects/project-29) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 순천시청 홀로그램 — 디스플레이의 이미지와 제작 기록을 소개합니다.
-- [신세계백화점 본점 — 미디어파사드](https://www.sia.haus/projects/project-30) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 신세계백화점 본점 — 미디어파사드의 이미지와 제작 기록을 소개합니다.
-- [아이벡스 스튜디오 — 광명 이터니티 콘서트](https://www.sia.haus/projects/project-32) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 아이벡스 스튜디오 — 광명 이터니티 콘서트의 이미지와 제작 기록을 소개합니다.
-- [알리페이 플러스 — 팝업](https://www.sia.haus/projects/project-33) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 알리페이 플러스 — 팝업의 이미지와 제작 기록을 소개합니다.
-- [에버랜드 썸머 — 워터 펀 페스티벌](https://www.sia.haus/projects/project-34) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 에버랜드 썸머 — 워터 펀 페스티벌의 이미지와 제작 기록을 소개합니다.
-- [여의도 IFC몰 — 일루미네이션](https://www.sia.haus/projects/project-35) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 여의도 IFC몰 — 일루미네이션의 이미지와 제작 기록을 소개합니다.
-- [영종도 파라다이스시티 — 일루미네이션](https://www.sia.haus/projects/project-36) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 영종도 파라다이스시티 — 일루미네이션의 이미지와 제작 기록을 소개합니다.
-- [인천공항 입국장 — 전통문화 미디어](https://www.sia.haus/projects/project-39) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 인천공항 입국장 — 전통문화 미디어의 이미지와 제작 기록을 소개합니다.
-- [인천애뜰 열린광장 — LED Furniture](https://www.sia.haus/projects/project-40) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 인천애뜰 열린광장 — LED Furniture의 이미지와 제작 기록을 소개합니다.
-- [좋알람 — Netflix Pop-up](https://www.sia.haus/projects/project-42) — 《좋아하면 울리는》 시즌1 공개를 기념해, 반경 10m 안에 좋아하는 사람이 들어오면 알람이 울리는 앱을 실제 공간에서 체험하도록 구성했습니다.
-- [중국 항저우 — 타워](https://www.sia.haus/projects/project-43) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 중국 항저우 — 타워의 이미지와 제작 기록을 소개합니다.
-- [코엑스 마곡 — 르웨스트 CP1 Block](https://www.sia.haus/projects/project-44) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 코엑스 마곡 — 르웨스트 CP1 Block의 이미지와 제작 기록을 소개합니다.
-- [코엑스 SLW — 키네틱 디스플레이](https://www.sia.haus/projects/project-45) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 코엑스 SLW — 키네틱 디스플레이의 이미지와 제작 기록을 소개합니다.
-- [파크원 — 타워2](https://www.sia.haus/projects/project-47) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 파크원 — 타워2의 이미지와 제작 기록을 소개합니다.
-- [풀무원 안산 — 콤플렉스 Natural gravity](https://www.sia.haus/projects/project-48) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 풀무원 안산 — 콤플렉스 Natural gravity의 이미지와 제작 기록을 소개합니다.
-- [한국콘텐츠진흥원 뉴미디어 — 퍼포먼스](https://www.sia.haus/projects/project-49) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 한국콘텐츠진흥원 뉴미디어 — 퍼포먼스의 이미지와 제작 기록을 소개합니다.
-- [현대모비스 M.Vision — X](https://www.sia.haus/projects/project-50) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 현대모비스 M.Vision — X의 이미지와 제작 기록을 소개합니다.
-- [현대자동차 HMGICS — 2023](https://www.sia.haus/projects/project-51) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. 현대자동차 HMGICS — 2023의 이미지와 제작 기록을 소개합니다.
+- [서울의 맥박: 도시에 생명력을 더하는 장면](https://www.sia.haus/projects/behance-05) — 2026년 붉은 말의 해를 상징하는 꽃으로 이루어진 말 가족은 삭막한 도심에 생명력과 온기를 불어넣는 존재입니다. 말의 역동적인 에너지로 정체된 도시 풍경에 활기를 더하고, 전통 위에 새로운 희망이 피어나는 서울의 조화를 시각화한 작품입니다.
+- [가평 더 — 힐링스테이파크 9Block](https://www.sia.haus/projects/project-01) — SIA.HAUS의 프로젝트 아카이브입니다. 가평 더 — 힐링스테이파크 9Block의 이미지와 제작 기록을 소개합니다.
+- [광명동굴 레인보우 — 팩토리](https://www.sia.haus/projects/project-02) — SIA.HAUS의 프로젝트 아카이브입니다. 광명동굴 레인보우 — 팩토리의 이미지와 제작 기록을 소개합니다.
+- [기아 EV6 — 그린랜드](https://www.sia.haus/projects/project-07) — SIA.HAUS의 프로젝트 아카이브입니다. 기아 EV6 — 그린랜드의 이미지와 제작 기록을 소개합니다.
+- [기아 EV6 — 비비드 시드니 2023](https://www.sia.haus/projects/project-08) — SIA.HAUS의 프로젝트 아카이브입니다. 기아 EV6 — 비비드 시드니 2023의 이미지와 제작 기록을 소개합니다.
+- [기아 EV6 — 팝업스토어](https://www.sia.haus/projects/project-09) — SIA.HAUS의 프로젝트 아카이브입니다. 기아 EV6 — 팝업스토어의 이미지와 제작 기록을 소개합니다.
+- [기장 카페 — 마리솔 프로젝션 맵핑](https://www.sia.haus/projects/project-10) — SIA.HAUS의 프로젝트 아카이브입니다. 기장 카페 — 마리솔 프로젝션 맵핑의 이미지와 제작 기록을 소개합니다.
+- [뉴발란스 플래그쉽 — 강남점](https://www.sia.haus/projects/project-11) — SIA.HAUS의 프로젝트 아카이브입니다. 뉴발란스 플래그쉽 — 강남점의 이미지와 제작 기록을 소개합니다.
+- [대만 ACTIVA — 타이난](https://www.sia.haus/projects/project-12) — SIA.HAUS의 프로젝트 아카이브입니다. 대만 ACTIVA — 타이난의 이미지와 제작 기록을 소개합니다.
+- [대명 오션월드 — 라이팅 페스티벌](https://www.sia.haus/projects/project-13) — SIA.HAUS의 프로젝트 아카이브입니다. 대명 오션월드 — 라이팅 페스티벌의 이미지와 제작 기록을 소개합니다.
+- [더현대 서울 — 엔트로피 오브 네이처](https://www.sia.haus/projects/project-14) — SIA.HAUS의 프로젝트 아카이브입니다. 더현대 서울 — 엔트로피 오브 네이처의 이미지와 제작 기록을 소개합니다.
+- [덕평휴게소 — 별빛정원우주](https://www.sia.haus/projects/project-15) — SIA.HAUS의 프로젝트 아카이브입니다. 덕평휴게소 — 별빛정원우주의 이미지와 제작 기록을 소개합니다.
+- [롯데백화점 본점 — 미디어파사드 2023](https://www.sia.haus/projects/project-16) — SIA.HAUS의 프로젝트 아카이브입니다. 롯데백화점 본점 — 미디어파사드 2023의 이미지와 제작 기록을 소개합니다.
+- [롯데월드몰 에비뉴엘 — CLUSTER](https://www.sia.haus/projects/project-17) — SIA.HAUS의 프로젝트 아카이브입니다. 롯데월드몰 에비뉴엘 — CLUSTER의 이미지와 제작 기록을 소개합니다.
+- [베니스 — 비엔날레](https://www.sia.haus/projects/project-18) — SIA.HAUS의 프로젝트 아카이브입니다. 베니스 — 비엔날레의 이미지와 제작 기록을 소개합니다.
+- [별마당 도서관 — 빛의도시](https://www.sia.haus/projects/project-19) — SIA.HAUS의 프로젝트 아카이브입니다. 별마당 도서관 — 빛의도시의 이미지와 제작 기록을 소개합니다.
+- [부산 사상역 — 프로젝션 맵핑](https://www.sia.haus/projects/project-21) — SIA.HAUS의 프로젝트 아카이브입니다. 부산 사상역 — 프로젝션 맵핑의 이미지와 제작 기록을 소개합니다.
+- [샌프란시스코 LUX — SOUND ROOM](https://www.sia.haus/projects/project-22) — SIA.HAUS의 프로젝트 아카이브입니다. 샌프란시스코 LUX — SOUND ROOM의 이미지와 제작 기록을 소개합니다.
+- [서울라이트 — 광화](https://www.sia.haus/projects/project-23) — SIA.HAUS의 프로젝트 아카이브입니다. 서울라이트 — 광화의 이미지와 제작 기록을 소개합니다.
+- [서울라이트 광화 — 2023](https://www.sia.haus/projects/project-24) — SIA.HAUS의 프로젝트 아카이브입니다. 서울라이트 광화 — 2023의 이미지와 제작 기록을 소개합니다.
+- [송도컨벤시아 스마트마이스 — 라운지](https://www.sia.haus/projects/project-25) — SIA.HAUS의 프로젝트 아카이브입니다. 송도컨벤시아 스마트마이스 — 라운지의 이미지와 제작 기록을 소개합니다.
+- [수원 스마트시티 — 소통박스](https://www.sia.haus/projects/project-26) — SIA.HAUS의 프로젝트 아카이브입니다. 수원 스마트시티 — 소통박스의 이미지와 제작 기록을 소개합니다.
+- [수원화성 — AI GRAPHICS쇼](https://www.sia.haus/projects/project-27) — SIA.HAUS의 프로젝트 아카이브입니다. 수원화성 — AI GRAPHICS쇼의 이미지와 제작 기록을 소개합니다.
+- [순천시 관광안내소 — CMS 2023](https://www.sia.haus/projects/project-28) — SIA.HAUS의 프로젝트 아카이브입니다. 순천시 관광안내소 — CMS 2023의 이미지와 제작 기록을 소개합니다.
+- [순천시청 홀로그램 — 디스플레이](https://www.sia.haus/projects/project-29) — SIA.HAUS의 프로젝트 아카이브입니다. 순천시청 홀로그램 — 디스플레이의 이미지와 제작 기록을 소개합니다.
+- [신세계백화점 본점 — 미디어파사드](https://www.sia.haus/projects/project-30) — SIA.HAUS의 프로젝트 아카이브입니다. 신세계백화점 본점 — 미디어파사드의 이미지와 제작 기록을 소개합니다.
+- [아이벡스 스튜디오 — 광명 이터니티 콘서트](https://www.sia.haus/projects/project-32) — SIA.HAUS의 프로젝트 아카이브입니다. 아이벡스 스튜디오 — 광명 이터니티 콘서트의 이미지와 제작 기록을 소개합니다.
+- [알리페이 플러스 — 팝업](https://www.sia.haus/projects/project-33) — SIA.HAUS의 프로젝트 아카이브입니다. 알리페이 플러스 — 팝업의 이미지와 제작 기록을 소개합니다.
+- [에버랜드 썸머 — 워터 펀 페스티벌](https://www.sia.haus/projects/project-34) — SIA.HAUS의 프로젝트 아카이브입니다. 에버랜드 썸머 — 워터 펀 페스티벌의 이미지와 제작 기록을 소개합니다.
+- [여의도 IFC몰 — 일루미네이션](https://www.sia.haus/projects/project-35) — SIA.HAUS의 프로젝트 아카이브입니다. 여의도 IFC몰 — 일루미네이션의 이미지와 제작 기록을 소개합니다.
+- [영종도 파라다이스시티 — 일루미네이션](https://www.sia.haus/projects/project-36) — SIA.HAUS의 프로젝트 아카이브입니다. 영종도 파라다이스시티 — 일루미네이션의 이미지와 제작 기록을 소개합니다.
+- [인천공항 입국장 — 전통문화 미디어](https://www.sia.haus/projects/project-39) — SIA.HAUS의 프로젝트 아카이브입니다. 인천공항 입국장 — 전통문화 미디어의 이미지와 제작 기록을 소개합니다.
+- [인천애뜰 열린광장 — LED Furniture](https://www.sia.haus/projects/project-40) — SIA.HAUS의 프로젝트 아카이브입니다. 인천애뜰 열린광장 — LED Furniture의 이미지와 제작 기록을 소개합니다.
+- [좋알람 — Netflix Pop-up](https://www.sia.haus/projects/project-42) — 《좋아하면 울리는》 시즌 1 공개를 기념해, 반경 10m 안에 좋아하는 사람이 들어오면 알람이 울리는 앱을 실제 공간에서 체험하도록 구성했습니다.
+- [중국 항저우 — 타워](https://www.sia.haus/projects/project-43) — SIA.HAUS의 프로젝트 아카이브입니다. 중국 항저우 — 타워의 이미지와 제작 기록을 소개합니다.
+- [코엑스 마곡 — 르웨스트 CP1 Block](https://www.sia.haus/projects/project-44) — SIA.HAUS의 프로젝트 아카이브입니다. 코엑스 마곡 — 르웨스트 CP1 Block의 이미지와 제작 기록을 소개합니다.
+- [코엑스 SLW — 키네틱 디스플레이](https://www.sia.haus/projects/project-45) — SIA.HAUS의 프로젝트 아카이브입니다. 코엑스 SLW — 키네틱 디스플레이의 이미지와 제작 기록을 소개합니다.
+- [파크원 — 타워2](https://www.sia.haus/projects/project-47) — SIA.HAUS의 프로젝트 아카이브입니다. 파크원 — 타워2의 이미지와 제작 기록을 소개합니다.
+- [풀무원 안산 — 콤플렉스 Natural gravity](https://www.sia.haus/projects/project-48) — SIA.HAUS의 프로젝트 아카이브입니다. 풀무원 안산 — 콤플렉스 Natural gravity의 이미지와 제작 기록을 소개합니다.
+- [한국콘텐츠진흥원 뉴미디어 — 퍼포먼스](https://www.sia.haus/projects/project-49) — SIA.HAUS의 프로젝트 아카이브입니다. 한국콘텐츠진흥원 뉴미디어 — 퍼포먼스의 이미지와 제작 기록을 소개합니다.
+- [현대모비스 M.Vision — X](https://www.sia.haus/projects/project-50) — SIA.HAUS의 프로젝트 아카이브입니다. 현대모비스 M.Vision — X의 이미지와 제작 기록을 소개합니다.
+- [현대자동차 HMGICS — 2023](https://www.sia.haus/projects/project-51) — SIA.HAUS의 프로젝트 아카이브입니다. 현대자동차 HMGICS — 2023의 이미지와 제작 기록을 소개합니다.
 - [휠라 신사옥 — MISTO HOLDINGS Office](https://www.sia.haus/projects/project-52) — 휠라의 브랜드 헤리티지와 스포티한 감성을 오피스 공간에 반영하고, 흩어져 있던 전 조직을 한 공간에 통합한 프로젝트입니다.
-- [KTX 용산역 — LED전광판](https://www.sia.haus/projects/project-53) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. KTX 용산역 — LED전광판의 이미지와 제작 기록을 소개합니다.
-- [LDF 하우스 — 미디어파사드 2023](https://www.sia.haus/projects/project-54) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. LDF 하우스 — 미디어파사드 2023의 이미지와 제작 기록을 소개합니다.
-- [LG ISE — 2025 아웃도어 디스플레이](https://www.sia.haus/projects/project-55) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. LG ISE — 2025 아웃도어 디스플레이의 이미지와 제작 기록을 소개합니다.
-- [N서울타워 NSMR — ZONE](https://www.sia.haus/projects/project-56) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. N서울타워 NSMR — ZONE의 이미지와 제작 기록을 소개합니다.
-- [SM 라이즈 — 럭키튠](https://www.sia.haus/projects/project-57) — SIA.HAUS의 PROJECT 프로젝트 아카이브입니다. SM 라이즈 — 럭키튠의 이미지와 제작 기록을 소개합니다.
+- [KTX 용산역 — LED전광판](https://www.sia.haus/projects/project-53) — SIA.HAUS의 프로젝트 아카이브입니다. KTX 용산역 — LED전광판의 이미지와 제작 기록을 소개합니다.
+- [LDF 하우스 — 미디어파사드 2023](https://www.sia.haus/projects/project-54) — SIA.HAUS의 프로젝트 아카이브입니다. LDF 하우스 — 미디어파사드 2023의 이미지와 제작 기록을 소개합니다.
+- [LG ISE — 2025 아웃도어 디스플레이](https://www.sia.haus/projects/project-55) — SIA.HAUS의 프로젝트 아카이브입니다. LG ISE — 2025 아웃도어 디스플레이의 이미지와 제작 기록을 소개합니다.
+- [N서울타워 NSMR — ZONE](https://www.sia.haus/projects/project-56) — SIA.HAUS의 프로젝트 아카이브입니다. N서울타워 NSMR — ZONE의 이미지와 제작 기록을 소개합니다.
+- [SM 라이즈 — 럭키튠](https://www.sia.haus/projects/project-57) — SIA.HAUS의 프로젝트 아카이브입니다. SM 라이즈 — 럭키튠의 이미지와 제작 기록을 소개합니다.
 
 ## 작품이 아니라, 문제를 해결한 방식
 
@@ -207,7 +207,7 @@ Smart Life Week 2025에서 기술과 인간이 공존하는 새로운 도시의 
 
 ### [Netflix 좋아하면 울리는: 경험하는 팝업](https://www.sia.haus/projects/project-42)
 
-《좋아하면 울리는》 시즌1 공개를 기념해, 반경 10m 안에 좋아하는 사람이 들어오면 알람이 울리는 앱을 실제 공간에서 체험하도록 구성했습니다.
+《좋아하면 울리는》 시즌 1 공개를 기념해, 반경 10m 안에 좋아하는 사람이 들어오면 알람이 울리는 앱을 실제 공간에서 체험하도록 구성했습니다.
 - **역할** — 드라마 앱 기능을 오프라인 브랜드 팝업 체험으로 구현
 - **범위** — 반경 10m 감지 알람 기능을 활용한 체험 부스·이벤트
 - **일정** — 2019년 8월 18일–9월 1일
@@ -237,7 +237,7 @@ SIA.HAUS는 서울 상암에 기반을 둔 AI GRAPHICS 스튜디오입니다. �
 
 ### 제작은 어떤 과정으로 진행되나요?
 
-기획, 프리프로덕션, 프로덕션, 운영 네 단계로 진행됩니다. SIA.HAUS는 이 네 구간을 한 팀이 담당하는 수직통합 구조입니다. 콘텐츠 제작과 현장 설치, 이후 운영까지 책임 주체가 나뉘지 않아 일정과 품질 관리가 한 곳에서 이루어집니다.
+기획, 프리프로덕션, 프로덕션, 운영 네 단계로 진행됩니다. SIA.HAUS는 한 팀이 이 네 단계를 모두 맡는 수직통합 구조로 운영됩니다. 콘텐츠 제작과 현장 설치, 이후 운영까지 책임 주체가 나뉘지 않아 일정과 품질 관리가 한곳에서 이루어집니다.
 
 ### 어떤 규모의 프로젝트를 진행하나요?
 
