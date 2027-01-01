@@ -5,7 +5,9 @@ const prod=location.hostname===(isV?'varis.kr':'www.sia.haus')&&location.protoco
 function allowed(){try{if(!prod)return false;if(isV)return localStorage.getItem('varis_analytics_consent_v1')==='granted';const x=JSON.parse(localStorage.getItem('siahaus_privacy_consent_v1')||'{}');return x.value==='accepted'&&x.version==='2026-12-23'}catch{return false}}
 const mid='G-FFGE099JDE',loc=location.origin+location.pathname;
 function send(name){if(!allowed()||!window.gtag)return;window.gtag('event',name,{send_to:mid,site_id:isV?'varis':'siahaus',resource:tool,page_location:loc,page_referrer:document.referrer?new URL(document.referrer).origin:''})}
-if(allowed()){
+// The budget brief already loads the site's consent-aware analytics once.
+const brief=document.getElementById('budget-consult');
+if(!brief && allowed()){
  window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
  const src=document.createElement('script');src.async=true;src.src='https://www.googletagmanager.com/gtag/js?id='+mid;document.head.append(src);
  window.gtag('js',new Date());const opts={send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:loc};const qp=new URLSearchParams(location.search);for(const k of ['source','medium','campaign','content']){const v=qp.get('utm_'+k);if(v&&/^[a-zA-Z0-9_.-]{1,64}$/.test(v))opts['campaign_'+(k==='campaign'?'name':k)]=v}
@@ -14,7 +16,14 @@ if(allowed()){
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>send(a.dataset.go)));
 if(!form)return;
 const $=id=>document.getElementById(id);let plain='',started=false;
-function clear(){out.hidden=true;plain='';$('error').textContent='';$('copied').textContent=''}
+function clear(){
+ out.hidden=true;plain='';$('error').textContent='';$('copied').textContent='';
+ if(brief){
+  $('share-total').checked=false;
+  $('share-label').textContent='';
+  $('share-row').hidden=true;
+ }
+}
 form.addEventListener('input',()=>{clear();if(!started){started=true;send('resource_start')}});form.addEventListener('reset',()=>{clear();started=false});
 const fmt=n=>new Intl.NumberFormat('ko-KR').format(n)+'원';
 form.addEventListener('submit',e=>{
@@ -32,9 +41,14 @@ form.addEventListener('submit',e=>{
  const [count,fee,days,ops,setup,etc]=Array.from({length:6},(_,j)=>Number(f.get('n'+j)));
  if((days===0)!==(ops===0)){$('error').textContent='현장 운영 일수와 일 단가를 함께 입력하거나 둘 다 0으로 두세요.';form.elements[days===0?'n2':'n3'].focus();return}
  const video=count*fee*10000,onsite=(days*ops+setup)*10000,sub=video+onsite+etc*10000,tax=f.has('vat')?Math.round(sub/10):0;
+ if(brief){
+  $('share-label').textContent=fmt(sub+tax)+(f.has('vat')?' (부가세 10% 가산)':' (부가세 별도 가산 없음)');
+  $('share-row').hidden=false;
+ }
  title='입력 기준 합계 '+fmt(sub+tax);body=['영상 제작  ·  '+count+'편 × '+fmt(fee*10000)+' = '+fmt(video),'현장 운영  ·  '+days+'일 × '+fmt(ops*10000)+' = '+fmt(days*ops*10000),'설치·철수  ·  '+fmt(setup*10000),'기타  ·  '+fmt(etc*10000),'소계  ·  '+fmt(sub),f.has('vat')?'부가세 10%  ·  '+fmt(tax):'부가세 별도 가산 없음','추가 확인  ·  '+(days?'현장 테스트와 행사 운영 일수가 겹치는지 확인하세요.':'장비 대여·상영 운영은 계산에서 빠져 있습니다.')+' 수정 횟수와 음원 사용 기간도 별도로 확인하세요.','브리프에 덧붙일 내용  ·  장소 / 화면 규격 / 첫 상영일 / 납품 형식'];
  }
- $('total').textContent=title;$('lines').replaceChildren(...body.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));plain=[site,title,...body].join('\n\n');out.hidden=false;out.focus();out.scrollIntoView({block:'nearest'});send('resource_complete');
+ $('total').textContent=title;$('lines').replaceChildren(...body.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));plain=[site,title,...body].join('\n\n');out.hidden=false;out.focus({preventScroll:true});out.scrollIntoView({block:brief?(window.matchMedia('(min-width:871px)').matches?'end':'start'):'nearest'});send('resource_complete');
 });
+if($('calculate')) $('calculate').disabled=false;
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(plain);$('copied').textContent='복사했습니다. 문의할 때 필요한 부분만 붙여 넣으세요.';send('resource_copy')}catch{const r=document.createRange();r.selectNodeContents($('summary'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);$('copied').textContent='선택한 결과를 복사해 주세요.'}});
 })();

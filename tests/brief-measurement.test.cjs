@@ -11,14 +11,15 @@ function store() {
   return {getItem:k=>m.get(k) ?? null, setItem:(k,v)=>m.set(k,v), removeItem:k=>m.delete(k)};
 }
 function boot(opts = {}) {
-  const posted = [], sdk = [], tags = [], pixel = [], listeners = {};
+  const posted = [], relayed = [], sdk = [], tags = [], pixel = [], listeners = {};
   const sessionStorage = opts.storage || store(), localStorage = store();
   const consent = opts.consent ?? 'accepted';
   if (consent) localStorage.setItem(key,JSON.stringify({value:consent,version:opts.version || '2026-12-23'}));
   const element = () => ({addEventListener(k,fn){this[k]=fn},setAttribute(k,v){this[k]=v},remove(){}});
   const submit = element(), note = element(), purpose = element();
   const buttons = ['accepted','declined'].map(value=>({...element(),getAttribute:()=>value}));
-  const form = {...element(),querySelector:s=>({'.brief-note':note,'.brief-submit':submit,'[name="purpose"]':purpose})[s] || null,
+  const form = {...element(),id:opts.budget?'budget-consult':'',querySelector:s=>({
+    '#share-total':{checked:!!opts.attach}, '#share-label':{textContent:'27,800,000원 (부가세 10% 가산)'}, '.brief-note':note,'.brief-submit':submit,'[name="purpose"]':purpose})[s] || null,
     querySelectorAll:()=>[submit], reportValidity:()=>!opts.invalid};
   const document = {readyState:'complete',head:{appendChild:n=>{if(n.src)sdk.push(n.src)}},body:{appendChild(){}},title:'SIA',
     referrer:opts.ref || '',getElementById:()=>null,querySelector:s=>s==='.brief-form'?form:null,querySelectorAll:()=>[],
@@ -26,17 +27,17 @@ function boot(opts = {}) {
   const window = {location:new URL('https://www.sia.haus'+(opts.path||'/')+(opts.query||'')),addEventListener:(k,f)=>{listeners[k]=f},
     sessionStorage, setInterval:()=>1, clearInterval(){},gtag:(...args)=>tags.push(args)};
   if(!opts.queue) window.oaiq=(...args)=>{if(opts.sdkError)throw Error('blocked');pixel.push(args)};
-  class Payload extends Map {constructor(){super([['email','private@example.invalid'],['description','PRIVATE BODY'],['qa',opts.qa?'true':'false']])}}
+  class Payload extends Map {constructor(){super([['email','private@example.invalid'],['description','PRIVATE BODY'],['qa',opts.qa?'true':'false']]);if(opts.callback)this.set('phone','010-0000-0000')}}
   const fetch = async (url,{body}) => {
     if (!url.startsWith('https://formspree.io/')) throw Error('No network in tests');
     posted.push(body);
     if(opts.network) throw Error('offline');
     return {ok:!opts.httpError,json:async()=>{if(opts.badJson)throw Error('not JSON');return opts.receipt || {ok:true}}};
   };
-  vm.runInNewContext(script,{document,window,URL,URLSearchParams,localStorage,sessionStorage,fetch,FormData:Payload,navigator:{sendBeacon:()=>!opts.relayError}});
+  vm.runInNewContext(script,{document,window,URL,URLSearchParams,localStorage,sessionStorage,fetch,FormData:Payload,navigator:{sendBeacon:(_,body)=>{relayed.push(body);return !opts.relayError}}});
   const send=()=>form.submit({preventDefault(){}});
   const measures=()=>pixel.filter(a=>a[0]==='measure');
-  return {send,posted,measures,window,sdk,tags,pixel,note,submit,buttons,sessionStorage,
+  return {send,posted,relayed,measures,window,sdk,tags,pixel,note,submit,buttons,sessionStorage,
     revoke:()=>{localStorage.removeItem(key);listeners.storage({key})}};
 }
 test('accepted receipt: one event, no customer fields, even when relay fails',async()=>{
@@ -78,3 +79,31 @@ for(const [query,ref,source] of [
    assert.equal(t.tags.find(a=>a[1]==='generate_lead')[2].lead_source,source);assert.doesNotMatch(JSON.stringify(t.tags),/mock-click|anonymous|chat\/123/)});
 }
 test('source survives navigation and a newer tagged source supersedes it',async()=>{const t=boot({query:'?utm_source=chatgpt&utm_campaign=agent',path:'/projects/behance-04/'});const u=boot({storage:t.sessionStorage});await u.send();assert.equal(u.posted[0].get('lead_source'),'chatgpt');const v=boot({storage:t.sessionStorage,query:'?utm_source=ai_search'});await v.send();assert.equal(v.posted[0].get('lead_source'),'ai_search_unidentified')});
+
+test('budget: an accepted callback shares the chosen total only with the original receipt',async()=>{
+  const t=boot({budget:true,callback:true,attach:true,path:'/project-budget',query:'?utm_source=openai_ads&utm_medium=cpc'});
+  await Promise.all([t.send(),t.send()]); await t.send();
+  assert.equal(t.posted.length,1);assert.equal(t.relayed.length,1);assert.equal(t.measures().length,1);
+  const main=t.posted[0], relay=t.relayed[0];
+  assert.equal(main.get('service_tag'),'media-facade');assert.equal(main.get('lead_source'),'openai_ads');
+  assert.equal(main.get('callback_requested'),'yes');assert.equal(main.get('phone'),'010-0000-0000');
+  assert.match(main.get('description'),/27,800,000원/);assert.match(main.get('description'),/PRIVATE BODY/);
+  assert.equal(relay.get('lead_id'),main.get('lead_id'));assert.equal(relay.has('phone'),false);assert.equal(relay.has('email'),false);
+  assert.match(relay.get('description'),/Formspree/);
+  assert.doesNotMatch(JSON.stringify([t.pixel,t.tags,Object.fromEntries(relay)]),/private@|PRIVATE BODY|27,800,000|010-0000/);
+});
+test('budget: attachment is optional, and a rejection cannot create a CRM entry',async()=>{
+  const t=boot({budget:true,receipt:{ok:false}});await t.send();
+  assert.doesNotMatch(t.posted[0].get('description'),/27,800,000원/);
+  assert.equal(t.relayed.length,0);assert.equal(t.measures().length,0);
+});
+test('brief: keep the original email route; optional phone stays only in Formspree',async()=>{
+  const t=boot({callback:true,consent:'declined'});await t.send();
+  assert.equal(t.tags.length,0);assert.equal(t.measures().length,0);
+  assert.equal(t.relayed[0].get('email'),'private@example.invalid');assert.equal(t.relayed[0].has('phone'),false);
+  assert.match(t.relayed[0].get('description'),/PRIVATE BODY/);
+});
+test('QA campaign suppresses measurement even with stored consent',async()=>{
+  const t=boot({budget:true,path:'/project-budget',query:'?qa=1'});await t.send();
+  assert.equal(t.tags.length,0);assert.equal(t.sdk.length,0);assert.equal(t.measures().length,0);
+});

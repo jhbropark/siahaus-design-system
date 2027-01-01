@@ -210,6 +210,7 @@
   }
 
   function serviceTagForPage() {
+    if (/^\/project-budget(?:\.html)?\/?$/.test(window.location.pathname)) return 'media-facade';
     var params = new URLSearchParams(window.location.search);
     var tagged = params.get('service_tag') || params.get('service');
     if (tagged) return tagged.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
@@ -235,8 +236,50 @@
     ['referrer', 'first_seen_at', 'last_seen_at'].concat(UTM_KEYS).forEach(function (key) { setHidden(form, key, attribution[key]); });
   }
 
+  // Reuse the project brief's submit path; never persist contact or worksheet data.
+  function bindContactFields(form) {
+    var request = form.querySelector('#request-call');
+    var wrap = form.querySelector('#call-number');
+    var phone = form.querySelector('[name="phone"]');
+    if (!request || !wrap || !phone) return;
+    function validatePhone() {
+      var value = phone.value.trim();
+      var digits = value.replace(/[^0-9]/g, '');
+      var valid = /^\+?[0-9][0-9 ().-]*[0-9]$/.test(value) &&
+        digits.length >= 8 && digits.length <= 15 && !/^0+$/.test(digits);
+      phone.setCustomValidity(request.checked && phone.value && !valid ? '전화번호를 지역번호와 함께 확인해 주세요.' : '');
+    }
+    function updatePhone() {
+      var enabled = request.checked;
+      wrap.hidden = !enabled;
+      phone.disabled = !enabled;
+      phone.required = enabled;
+      if (!enabled) phone.value = '';
+      validatePhone();
+    }
+    request.addEventListener('change', updatePhone);
+    phone.addEventListener('input', validatePhone);
+    updatePhone();
+    return function () { updatePhone(); };
+  }
+
+  function prepareBudgetBrief(form, data) {
+    var description = (data.get('description') || '').trim();
+    var share = form.querySelector('#share-total');
+    var summary = form.querySelector('#share-label');
+    var lines = ['미디어 파사드 예산 상담 요청'];
+    if (share && share.checked && summary && summary.textContent) {
+      lines.push('고객 입력 기준 합계: ' + summary.textContent + ' · 공식 견적 아님');
+    }
+    if (description) lines.push(description);
+    data.set('description', lines.join('\n'));
+    data.set('service_tag', 'media-facade');
+  }
+
   function init() {
     var consent = readConsent();
+    var search = new URLSearchParams(window.location.search);
+    var skipMeasurement = search.has('qa') || /^(qa|test)(_|$)/i.test(search.get('utm_source') || '');
     var settings = document.getElementById('measurement-settings');
     if (settings) settings.addEventListener('click', showConsentBanner);
     window.addEventListener('storage', function (event) {
@@ -246,8 +289,16 @@
         populateAttribution();
       }
     });
-    if (consent === 'accepted') loadAnalytics();
-    else if (!consent) showConsentBanner();
+    if (!skipMeasurement) {
+      if (consent === 'accepted') loadAnalytics();
+      else if (!consent) showConsentBanner();
+    }
+
+    document.querySelectorAll('a[data-budget-link]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        track('resource_click', { resource: 'project-budget', cta_location: link.getAttribute('data-budget-link') });
+      });
+    });
 
     populateAttribution();
     document.querySelectorAll('a[href*="/projects/"]').forEach(function (link) {
@@ -259,6 +310,9 @@
 
     var form = document.querySelector('.brief-form');
     if (!form) return;
+    var isBudget = form.id === 'budget-consult';
+    var contactCheck = bindContactFields(form);
+    var fields = form.querySelector('#consult-fields');
     var note = form.querySelector('.brief-note');
     var followup = form.querySelector('.brief-followup');
     var submit = form.querySelector('.brief-submit');
@@ -291,15 +345,22 @@
 
     form.addEventListener('submit', async function (event) {
       event.preventDefault();
-      if (submitting || accepted || !form.reportValidity()) return;
+      if (submitting || accepted) return;
+      if (contactCheck) contactCheck();
+      if (!form.reportValidity()) return;
       submitting = true;
       var allowedAtSubmit = analyticsReady;
       if (submit) { submit.disabled = true; submit.textContent = '접수 중…'; }
       var data = new FormData(form);
+      if (data.get('phone')) {
+        data.set('phone', data.get('phone').trim());
+        data.set('callback_requested', 'yes');
+      }
       var leadId = newLeadId();
       var relayAttemptedAt = new Date().toISOString();
       data.set('lead_id', leadId);
       data.set('service_tag', selectedService || attribution.service_tag || serviceTagForPage());
+      if (isBudget) prepareBudgetBrief(form, data);
       data.set('relay_version', 'v2');
       data.set('relay_attempted_at', relayAttemptedAt);
       data.set('relay_client_status', 'pending');
@@ -322,7 +383,18 @@
         if (allowedAtSubmit && data.get('qa') !== 'true') measureLead(leadId);
         data.set('conversion_stage', 'submit_accepted');
         var relayPayload = new URLSearchParams();
-        data.forEach(function (value, key) { if (typeof value === 'string') relayPayload.append(key, value); });
+        // New contacts stay in the original Formspree receipt. Keep the legacy
+        // email path for regular briefs. Match the CRM record by lead_id only.
+        data.forEach(function (value, key) {
+          if (typeof value !== 'string' || key === 'phone') return;
+          if (isBudget && (key === 'email' || key === 'description')) return;
+          relayPayload.append(key, value);
+        });
+        if (isBudget || data.get('callback_requested') === 'yes') {
+          var lookup = isBudget ? '미디어 파사드 예산 상담' : data.get('description');
+          relayPayload.set('description', lookup + (data.get('callback_requested') === 'yes' ? '\n전화 상담 요청' : '') +
+            '\n' + (isBudget ? '상담 내용과 연락처' : '전화번호') + ': Formspree 원문 확인 (Lead ID ' + leadId + ')');
+        }
         var relayStatus = 'failed';
         var relayClientStatus = 'failed';
         try {
@@ -346,7 +418,16 @@
         try {
           if (allowedAtSubmit && analyticsReady && window.gtag) window.gtag('event', 'conversion', { site_id: 'siahaus', event_name: 'conversion', tracking_domain: window.location.hostname, page_path: window.location.pathname, send_to: ADS_CONVERSION, value: 1.0, currency: 'KRW' });
         } catch (_) {}
-        if (note) { note.textContent = '브리프가 접수되었습니다. 영업일 기준 2일 안에 1차 회신드립니다.'; note.setAttribute('data-state', 'success'); }
+        if (isBudget && fields) {
+          form.reset();
+          var intro = document.getElementById('consult-intro');
+          if (intro) intro.hidden = true;
+          fields.hidden = true;
+        }
+        if (note) {
+          note.textContent = (isBudget ? '예산 상담 요청이 접수되었습니다.' : '브리프가 접수되었습니다.') + ' 영업일 기준 2일 안에 1차 회신드립니다.';
+          note.setAttribute('data-state', 'success');
+        }
         if (followup) followup.hidden = false;
         form.querySelectorAll('input, select, textarea, button').forEach(function (field) { field.disabled = true; });
       } catch (error) {
@@ -354,9 +435,10 @@
         if (accepted) return;
         track('brief_submit', { submission_status: 'error', service_tag: attribution.service_tag || serviceTagForPage() });
         if (submit) { submit.disabled = false; submit.textContent = '다시 보내기 ↗'; }
-        if (note) note.textContent = '접수에 실패했습니다. 잠시 후 다시 시도하거나 sia@sia.haus로 문의해 주세요.';
+        if (note) { note.setAttribute('data-state', 'error'); note.textContent = '접수 여부를 확인하지 못했습니다. 입력한 내용을 확인하고 다시 보내거나 sia@sia.haus로 문의해 주세요.'; }
       }
     });
+    if (isBudget && fields) fields.disabled = false;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -656,6 +656,21 @@ footer.site{background:var(--footer-bg);padding:clamp(36px,5vw,56px) 0;
 
 # ─────────────────────────── HTML ───────────────────────────
 
+BRIEF_CSS = """
+.callback-option [hidden]{display:none!important}
+.callback-option label{cursor:pointer}
+.callback-option #call-number{margin-top:12px}
+.callback-option #call-number input{font-size:16px}
+.budget-entry{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;padding:22px 0 26px;border-top:1px solid var(--line);word-break:keep-all;overflow-wrap:anywhere}
+.budget-entry strong{display:block;font-size:clamp(17px,1.6vw,22px);font-weight:500;line-height:1.45;letter-spacing:-.035em}
+.budget-entry p{font-size:14px;line-height:1.65;color:#555;margin:6px 0 0}
+.budget-actions{display:flex;flex:none;flex-wrap:wrap;gap:6px 20px;align-items:center}
+.budget-actions a{display:inline-flex;align-items:center;min-height:46px;font-size:14px;text-decoration:underline;text-underline-offset:5px}
+.budget-actions a:first-child{background:#111;color:#fff;text-decoration:none;padding:0 18px}
+.budget-actions a:hover{opacity:.78}.budget-actions a:focus-visible{outline:3px solid #245bc2;outline-offset:3px}
+@media(max-width:820px){.budget-entry{display:block;padding:20px 0}.budget-actions{gap:6px 16px;margin-top:16px}.budget-actions a{font-size:13px}.budget-actions a:first-child{padding:0 13px}}
+"""
+
 def build_html(d: dict, locales: list, launched: bool) -> str:
     s = d["site"]
     t = d["strings"]
@@ -865,12 +880,16 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
         <input type="hidden" name="relay_client_status" />
         <input type="hidden" name="relay_status" />
         <div class="brief-grid">
-          <label>이메일 <input type="email" name="email" autocomplete="email" required /></label>
+          <label>이메일 (필수) <input type="email" name="email" autocomplete="email" maxlength="254" required /></label>
           <label>프로젝트 목적 <select name="purpose" required><option value="">선택해 주세요</option>{brief_options}</select></label>
           <label class="brief-full">프로젝트 설명 <textarea name="description" rows="6" placeholder="만들고 싶은 경험, 필요한 산출물, 참고 링크를 자유롭게 적어주세요." required></textarea></label>
           <label>회사·기관명 <input type="text" name="company" autocomplete="organization" /></label>
           <label>담당자명 <input type="text" name="contact_name" autocomplete="name" /></label>
         </div>
+        <div class="callback-option">
+            <label class="brief-consent"><input type="checkbox" id="request-call" aria-controls="call-number" /> <span>전화 상담도 요청합니다 (선택)</span></label>
+            <label id="call-number" hidden>회신받을 전화번호<input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="지역번호 또는 010부터 입력" disabled /></label>
+          </div>
         <details class="brief-secondary">
           <summary>예산·일정·공간 정보를 미리 남기기 (선택)</summary>
           <div class="brief-grid">
@@ -880,8 +899,8 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
             <label>공간 위치 <input type="text" name="space_location" placeholder="예: 서울 강남구, 해외" /></label>
           </div>
         </details>
-        <label class="brief-consent"><input type="checkbox" name="privacy_consent" value="accepted" required /> <span>{esc(d.get("privacy", {}).get("consent_label", "개인정보 처리 안내를 확인했으며, 문의 응대를 위한 정보 처리에 동의합니다."))} <a href="/privacy">전문 보기</a></span></label>
-        <input type="hidden" name="privacy_policy_version" value="2026-12-23" />
+        <label class="brief-consent"><input type="checkbox" name="privacy_consent" value="accepted" required /> <span>{esc(d.get("privacy", {}).get("consent_label", "개인정보 처리 안내를 확인했으며, 문의 응대를 위한 정보 처리에 동의합니다."))} <a href="/privacy" target="_blank" rel="noopener">전문 보기 ↗</a></span></label>
+        <input type="hidden" name="privacy_policy_version" value="2027-01-01" />
         <div class="brief-actions"><button type="submit" class="brief-submit">{esc(brief_data.get("submit", "브리프 보내기"))} ↗</button><p class="brief-note" role="status">{esc(brief_data.get("note", ""))}</p></div>
         <div class="brief-followup" hidden role="status"><strong>다음 단계</strong><span>{esc(brief_data.get("reply_time", "영업일 기준 2일 안에 1차 회신드립니다."))} 가능한 제작 방향과 다음 단계를 함께 안내드립니다.</span></div>
       </form>'''
@@ -963,7 +982,7 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
 <meta name="twitter:title" content="{esc(d["meta"]["title"])}" />
 <meta name="twitter:description" content="{esc(d["meta"]["description"])}" />
 <meta name="twitter:image:alt" content="{esc(d["meta"]["title"])}" />
-<style>{CSS}</style>
+<style>{CSS}{BRIEF_CSS}</style>
 <link rel="stylesheet" href="/theme-v2.css?v={BUILD_VERSION}" />
 {ANALYTICS_TAGS}
 <script type="application/ld+json">
@@ -993,7 +1012,8 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
         <p class="hero-role">{esc(d["hero"].get("service_line", ""))}</p>
         <div class="hero-actions">
           <a class="hero-action" href="#work">{esc(d["hero"].get("cta_primary", t["cta_work"]))} ↘</a>
-          <a class="hero-action secondary" href="#contact">{esc(d["hero"].get("cta_secondary", t["cta_contact"]))} ↗</a>
+          <a class="hero-action secondary" href="/project-budget" data-budget-link="home">예산 계산하기 ↗</a>
+          <a class="hero-action secondary" href="#brief">{esc(d["hero"].get("cta_secondary", t["cta_contact"]))} ↗</a>
         </div>
         {hero_meta}
       </div>
@@ -1037,6 +1057,10 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
         <p class="eyebrow">{esc(hub_data.get("eyebrow", "PORTFOLIO PATHS"))}</p>
         <h2>{esc(hub_data.get("title", "프로젝트 유형별 포트폴리오"))}</h2>
         <p class="lead">{esc(hub_data.get("lead", ""))}</p>
+      </div>
+      <div class="budget-entry">
+        <div><strong>미디어 파사드 제작비가 궁금하신가요?</strong><p>영상 제작비와 현장 비용을 나눠 계산하거나, 단가 없이도 상담을 요청할 수 있습니다.</p></div>
+        <div class="budget-actions"><a href="/project-budget" data-budget-link="portfolio">예산 계산하기 ↗</a><a href="/project-budget#consult" data-budget-link="direct">바로 상담하기 ↗</a></div>
       </div>
       <div class="portfolio-hub-grid">{hub_cards_html}</div>
     </div>
@@ -1103,7 +1127,7 @@ def build_html(d: dict, locales: list, launched: bool) -> str:
         <p class="eyebrow">{esc(d["brief"]["eyebrow"])}</p>
         <h2>{esc(d["brief"]["title"])}</h2>
         <p class="lead">{esc(d["brief"]["lead"])}</p>
-        <p style="margin-top:16px"><a href="/project-budget" style="text-decoration:underline;text-underline-offset:4px">미디어 파사드 예산 계산과 발주 가이드 ↗</a></p>
+        <p style="margin-top:16px"><a href="/project-budget" data-budget-link="brief" style="text-decoration:underline;text-underline-offset:4px">미디어 파사드 예산 계산하기 ↗</a></p>
       </div>
       {brief_form}
     </div>
@@ -1248,6 +1272,7 @@ main :is(h1,h2,h3,p,strong,a){word-break:keep-all;overflow-wrap:anywhere;text-wr
 .guide-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;margin-top:24px}
 .guide-links a{display:inline-flex;align-items:center;min-height:46px;font-size:14px;text-decoration:underline;text-underline-offset:5px}
 .guide-links a:first-child{padding:0 19px;background:#111;color:#fff;text-decoration:none}
+.guide-links a:focus-visible{outline:3px solid #245bc2;outline-offset:3px}
 .featured-photo:hover span,.guide-links a:hover{opacity:.78}.brief-guide{margin-top:clamp(60px,7vw,105px);border-top:1px solid #aaa;padding-top:24px}
 .brief-guide h2{font-size:clamp(30px,3.7vw,56px);line-height:1.2;font-weight:400;letter-spacing:-.05em;margin:0 0 36px}
 .brief-guide ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin:0;padding:0;counter-reset:step}
@@ -1278,7 +1303,8 @@ def build_service_intro(service: dict, featured: dict, process_html: str, keywor
 <h1>{esc(service["title"])}</h1>
 <p class="service-lead">{esc(service["short"])}</p>
 <p class="service-definition">{esc(service["description"])}</p>
-<div class="guide-links"><a href="/?service_tag={esc(service['slug'])}#brief">{esc(guide["brief_cta"])} ↗</a>
+<div class="guide-links"><a href="/project-budget" data-budget-link="facade">예산 계산하기 ↗</a>
+<a href="/?service_tag={esc(service['slug'])}#brief">{esc(guide["brief_cta"])} ↗</a>
 <a href="{work_url}#process">{esc(guide["case_cta"])} ↗</a></div></div>
 <a class="featured-photo" href="{work_url}"><img src="{esc(asset_url(image))}"{image_dimensions(image)} alt="{esc(featured['media_blocks'][0]['alt'])}" fetchpriority="high" />
 <span>{esc(project_label(featured))} · {esc(featured["year"])} ↗</span></a>
