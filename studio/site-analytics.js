@@ -20,6 +20,8 @@
   var FLOW_ID = (function () { try { var k = 'siahaus-flow-id-v2', v = sessionStorage.getItem(k); if (v) return v; v = 'sia_flow_' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem(k, v); return v; } catch (_) { return 'sia_flow_' + Date.now().toString(36); } })();
 
   function cleanPageUrl() { return window.location.pathname || '/'; }
+  // GA4 needs the host. Keep CRM page_url and landing_page path-only.
+  function analyticsPageUrl() { return window.location.origin + cleanPageUrl(); }
   function cleanReferrer() { try { var ref = document.referrer ? new URL(document.referrer) : null; return ref ? ref.origin : ''; } catch (_) { return ''; } }
   function readSafeCampaign() {
     var result = {};
@@ -109,14 +111,14 @@
   }
 
   function loadAnalytics() {
-    if (analyticsReady) return;
+    if (analyticsReady || window.location.protocol !== 'https:' || !/^(www\.)?sia\.haus$/.test(window.location.hostname)) return;
     analyticsReady = true;
     attribution = readAttribution();
     startPixel();
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    var gaOptions = { send_page_view: false, page_title: document.title, page_location: cleanPageUrl(), page_referrer: cleanReferrer(), tracking_domain: window.location.hostname };
+    var gaOptions = { send_page_view: false, page_title: document.title, page_location: analyticsPageUrl(), page_referrer: cleanReferrer(), tracking_domain: window.location.hostname };
     var utm = readSafeCampaign();
     if (utm.utm_source) {
       gaOptions.campaign_source = utm.utm_source;
@@ -136,7 +138,7 @@
       if (!sessionStorage.getItem('siahaus_tracking_health_ping_v1')) {
         window.gtag('event', 'tracking_health_ping', {
           site_id: 'siahaus', tracking_domain: window.location.hostname,
-          page_path: window.location.pathname, consent_state: 'granted', tracking_ready: 'ga4_loaded'
+          page_path: window.location.pathname, page_location: analyticsPageUrl(), consent_state: 'granted', tracking_ready: 'ga4_loaded'
         });
         sessionStorage.setItem('siahaus_tracking_health_ping_v1', '1');
       }
@@ -200,7 +202,7 @@
     var leadType = params.lead_type || (name === 'project_view' ? 'project_interest' : (name === 'generate_lead' || name.indexOf('brief') === 0 ? 'inquiry' : 'website'));
     var source = attribution.lead_source || 'website';
     var standardName = ({ brief_click: 'cta_click', brief_start: 'form_start', brief_submit: 'lead_intent' }[name] || name);
-    var common = { site_id: 'siahaus', event_name: name, standard_event: standardName, form_id: FORM_ID, tracking_domain: window.location.hostname, page_path: window.location.pathname, page_location: cleanPageUrl(), lead_source: params.lead_source || source, ai_source: attribution.ai_source || '(none)', source_evidence: attribution.source_evidence || 'unidentified', lead_type: leadType, conversion_stage: conversionStage, flow_id: FLOW_ID, event_id: 'sia_evt_' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), consent_analytics: 'granted', tracker_version: TRACKER_VERSION };
+    var common = { site_id: 'siahaus', event_name: name, standard_event: standardName, form_id: FORM_ID, tracking_domain: window.location.hostname, page_path: window.location.pathname, page_location: analyticsPageUrl(), lead_source: params.lead_source || source, ai_source: attribution.ai_source || '(none)', source_evidence: attribution.source_evidence || 'unidentified', lead_type: leadType, conversion_stage: conversionStage, flow_id: FLOW_ID, event_id: 'sia_evt_' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), consent_analytics: 'granted', tracker_version: TRACKER_VERSION };
     try { window.gtag('event', standardName, Object.assign(common, params)); } catch (_) {}
   }
 
@@ -349,9 +351,10 @@
       if (contactCheck) contactCheck();
       if (!form.reportValidity()) return;
       submitting = true;
-      var allowedAtSubmit = analyticsReady;
       if (submit) { submit.disabled = true; submit.textContent = '접수 중…'; }
       var data = new FormData(form);
+      if (skipMeasurement) data.set('qa', 'true');
+      var allowedAtSubmit = analyticsReady && data.get('qa') !== 'true';
       if (data.get('phone')) {
         data.set('phone', data.get('phone').trim());
         data.set('callback_requested', 'yes');

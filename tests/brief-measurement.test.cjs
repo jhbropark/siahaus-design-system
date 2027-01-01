@@ -24,7 +24,7 @@ function boot(opts = {}) {
   const document = {readyState:'complete',head:{appendChild:n=>{if(n.src)sdk.push(n.src)}},body:{appendChild(){}},title:'SIA',
     referrer:opts.ref || '',getElementById:()=>null,querySelector:s=>s==='.brief-form'?form:null,querySelectorAll:()=>[],
     createElement:()=>({...element(),querySelectorAll:()=>buttons})};
-  const window = {location:new URL('https://www.sia.haus'+(opts.path||'/')+(opts.query||'')),addEventListener:(k,f)=>{listeners[k]=f},
+  const window = {location:new URL((opts.origin||'https://www.sia.haus')+(opts.path||'/')+(opts.query||'')),addEventListener:(k,f)=>{listeners[k]=f},
     sessionStorage, setInterval:()=>1, clearInterval(){},gtag:(...args)=>tags.push(args)};
   if(!opts.queue) window.oaiq=(...args)=>{if(opts.sdkError)throw Error('blocked');pixel.push(args)};
   class Payload extends Map {constructor(){super([['email','private@example.invalid'],['description','PRIVATE BODY'],['qa',opts.qa?'true':'false']]);if(opts.callback)this.set('phone','010-0000-0000')}}
@@ -106,4 +106,27 @@ test('brief: keep the original email route; optional phone stays only in Formspr
 test('QA campaign suppresses measurement even with stored consent',async()=>{
   const t=boot({budget:true,path:'/project-budget',query:'?qa=1'});await t.send();
   assert.equal(t.tags.length,0);assert.equal(t.sdk.length,0);assert.equal(t.measures().length,0);
+});
+
+for(const origin of ['https://www.sia.haus','https://sia.haus']) test('GA4 keeps exact origin; CRM keeps path: '+origin,async()=>{
+  const t=boot({origin,path:'/project-budget',budget:true,query:'?unrelated=PRIVATE#section'});
+  await t.send();
+  for(const label of ['G-FFGE099JDE','page_view','tracking_health_ping','generate_lead']){
+    const items=t.tags.filter(a=>a[1]===label);
+    assert.equal(items.length,1,label);
+    assert.equal(items[0][2].page_location,origin+'/project-budget');
+  }
+  assert.equal(t.posted[0].get('page_url'),'/project-budget');
+  assert.doesNotMatch(JSON.stringify(t.tags),/PRIVATE|#section/);
+});
+for(const origin of ['https://preview.invalid','http://www.sia.haus']) test('no tracking on '+origin,()=>{
+  const t=boot({origin});assert.equal(t.sdk.length,0);assert.equal(t.tags.length,0);
+});
+
+test('QA form and QA traffic never count as customer conversions',async()=>{
+  for(const opts of [{qa:true},{query:'?qa=1'},{query:'?utm_source=qa_test'}]){
+    const t=boot(opts);await t.send();assert.equal(t.posted[0].get('qa'),'true');
+    assert.ok(!t.tags.some(a=>['generate_lead','conversion','brief_submit_success'].includes(a[1])));
+    assert.equal(t.measures().length,0);
+  }
 });
