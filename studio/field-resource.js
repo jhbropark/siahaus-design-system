@@ -16,18 +16,92 @@ if(!brief && allowed()){
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>send(a.dataset.go)));
 if(!form)return;
 const $=id=>document.getElementById(id);let plain='',started=false;
+const fmt=n=>new Intl.NumberFormat('ko-KR').format(n)+'원';
+// Both modes use the same worksheet. No values are read from the URL or persisted.
+const templateNote=$('template-note'),daysInput=$('alt-days'),rateInput=$('alt-rate');
+const checks=brief?[...$('checklist').querySelectorAll('input')]:[];
+let base=null,customComparison=false;
+function updateChecklist(){
+ $('check-count').textContent=checks.filter(input=>input.checked).length+' / '+checks.length+' 확인';
+}
+function compare(){
+ const diff=$('difference');
+ const days=daysInput.valueAsNumber,rate=rateInput.valueAsNumber;
+ const valid=daysInput.validity.valid && rateInput.validity.valid && (!days || rate>0);
+ $('blank-comparison').hidden=!!base && valid;
+ diff.classList.toggle('screen-only',!base || !valid);
+ if(!base || !valid){
+  if(!base)diff.textContent='위에서 기준안을 계산하면 두 안의 합계와 차액이 표시됩니다.';
+  else if(!daysInput.validity.valid)diff.textContent='운영 일수를 0일부터 365일 사이의 정수로 입력하세요.';
+  else diff.textContent='비교할 일 단가를 만 원 단위로 입력하세요. 운영일이 있으면 1만 원 이상이어야 합니다.';
+  return;
+ }
+ const subtotal=base.fixed+days*rate*10000;
+ const total=subtotal+(base.vat?Math.round(subtotal/10):0);
+ const delta=total-base.total;
+ const change=delta===0?'기준안과 같습니다.':'기준안보다 '+fmt(Math.abs(delta))+(delta>0?' 더 듭니다.':' 적게 듭니다.');
+ diff.textContent='운영비  ·  '+days+'일 × '+fmt(rate*10000)+' = '+fmt(days*rate*10000)+'\n비교안 합계  ·  '+fmt(total)+'\n'+change;
+}
+function showWorksheet(worksheet){
+ base=worksheet;
+ const {days,ops}=base;
+ if(!customComparison){
+  daysInput.value=days===365?364:days+1;
+  rateInput.value=ops||'';
+ }
+ $('blank-budget').hidden=true;
+ $('summary').hidden=false;
+ compare();
+ $('kit-delivery').hidden=false;
+ const target=$('kit-mount');
+ window.dispatchEvent(new CustomEvent('kit:ready',{detail:{target,kit:'sia',variant:'standard',lang:'ko'}}));
+}
 function clear(){
  out.hidden=true;plain='';$('error').textContent='';$('copied').textContent='';
  if(brief){
+  base=null;
+  $('total').textContent='';
+  $('lines').replaceChildren();
   $('share-total').checked=false;
   $('share-label').textContent='';
   $('share-row').hidden=true;
+  $('summary').hidden=true;
+  $('kit-delivery').hidden=true;
+  if(!templateNote.hidden){
+   out.hidden=false;
+   $('blank-budget').hidden=false;
+   compare();
+  }
  }
 }
-form.addEventListener('input',()=>{clear();if(!started){started=true;send('resource_start')}});form.addEventListener('reset',()=>{clear();started=false});
-const fmt=n=>new Intl.NumberFormat('ko-KR').format(n)+'원';
+form.addEventListener('input',()=>{clear();if(!started){started=true;send('resource_start')}});
+form.addEventListener('reset',()=>{
+ started=false;
+ if(brief){
+  customComparison=false;
+  daysInput.value=rateInput.value='';
+  checks.forEach(input=>input.checked=false);
+  updateChecklist();
+ }
+ clear();
+});
+if(brief){
+ $('checklist').addEventListener('change',updateChecklist);
+ for(const input of [daysInput,rateInput])input.addEventListener('input',()=>{customComparison=true;compare()});
+ $('print-budget').addEventListener('click',()=>window.print());
+ function openTemplate(){
+  if(location.hash!=='#kit-template')return;
+  templateNote.hidden=false;
+  form.reset();
+  templateNote.focus({preventScroll:true});
+  $('kit-template').scrollIntoView({block:'start'});
+ }
+ updateChecklist();
+ openTemplate();
+ window.addEventListener('hashchange',openTemplate);
+}
 form.addEventListener('submit',e=>{
- e.preventDefault();clear();const f=new FormData(form);let title,body;
+ e.preventDefault();clear();const f=new FormData(form);let title,body,worksheet;
  if(isV){const [a,b,c]=[0,1,2].map(i=>Number(f.get('q'+i)));
  const target=['낡은 공구 한 점을 작업대 위에 놓고, 표면이 닳은 이유를 가까이서 보여주세요.','제품의 소재가 드러나는 순간과 로고가 읽히는 순간을 나눠 6초 영상을 만드세요.','관객이 서 있는 한 지점을 정해 건물의 창과 모서리에 맞춰 빛이 이동하는 8초 루프를 만드세요.'][a];
  const stage=['첫날에는 Blender에서 기본 도형과 카메라만 배치하고 화면을 한 장 저장하세요.','기존 모델을 재사용하고 카메라 동선 하나만 추가해 저해상도로 먼저 출력하세요.','첫 3초만 소리 없이 재생해 보세요. 목표한 부분이 보이는지 확인하고 중복 컷 하나를 덜어내세요.'][b];
@@ -44,10 +118,13 @@ form.addEventListener('submit',e=>{
  if(brief){
   $('share-label').textContent=fmt(sub+tax)+(f.has('vat')?' (부가세 10% 가산)':' (부가세 별도 가산 없음)');
   $('share-row').hidden=false;
+  worksheet={days,ops,fixed:sub-days*ops*10000,vat:f.has('vat'),total:sub+tax};
  }
  title='입력 기준 합계 '+fmt(sub+tax);body=['영상 제작  ·  '+count+'편 × '+fmt(fee*10000)+' = '+fmt(video),'현장 운영  ·  '+days+'일 × '+fmt(ops*10000)+' = '+fmt(days*ops*10000),'설치·철수  ·  '+fmt(setup*10000),'기타  ·  '+fmt(etc*10000),'소계  ·  '+fmt(sub),f.has('vat')?'부가세 10%  ·  '+fmt(tax):'부가세 별도 가산 없음','추가 확인  ·  '+(days?'현장 테스트와 행사 운영 일수가 겹치는지 확인하세요.':'장비 대여·상영 운영은 계산에서 빠져 있습니다.')+' 수정 횟수와 음원 사용 기간도 별도로 확인하세요.','브리프에 덧붙일 내용  ·  장소 / 화면 규격 / 첫 상영일 / 납품 형식'];
  }
- $('total').textContent=title;$('lines').replaceChildren(...body.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));plain=[site,title,...body].join('\n\n');out.hidden=false;out.focus({preventScroll:true});out.scrollIntoView({block:brief?(window.matchMedia('(min-width:871px)').matches?'end':'start'):'nearest'});send('resource_complete');
+ $('total').textContent=title;$('lines').replaceChildren(...body.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));plain=[site,title,...body].join('\n\n');out.hidden=false;
+ if(worksheet)showWorksheet(worksheet);
+ out.focus({preventScroll:true});out.scrollIntoView({block:brief?'start':'nearest'});send('resource_complete');
 });
 if($('calculate')) $('calculate').disabled=false;
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(plain);$('copied').textContent='복사했습니다. 문의할 때 필요한 부분만 붙여 넣으세요.';send('resource_copy')}catch{const r=document.createRange();r.selectNodeContents($('summary'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);$('copied').textContent='선택한 결과를 복사해 주세요.'}});
