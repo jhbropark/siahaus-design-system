@@ -143,6 +143,9 @@
 
   function loadAnalytics(firstOptIn) {
     if (analyticsReady || window.location.protocol !== 'https:' || !/^(www\.)?sia\.haus$/.test(window.location.hostname)) return;
+    // Restore tags only after an explicit opt-in, including cross-tab withdrawal.
+    window['ga-disable-' + MEASUREMENT_ID] = false;
+    window['ga-disable-' + ADS_ID] = false;
     analyticsReady = true;
     FLOW_ID = consentedFlowId();
     var entry = campaignEntry(firstOptIn);
@@ -477,7 +480,7 @@
         data.set('relay_status', relayStatus);
         data.set('relay_client_status', relayClientStatus);
         if (allowedAtSubmit) track('brief_submit_success', { submission_status: 'success', lead_source: attribution.lead_source || 'website', lead_id: leadId, service_tag: data.get('service_tag'), qa: data.get('qa') === 'true', relay_status: relayStatus, relay_client_status: relayClientStatus, landing_page: attribution.landing_page, utm_source: attribution.utm_source || '(none)', utm_medium: attribution.utm_medium || '(none)', utm_campaign: attribution.utm_campaign || '(none)', utm_content: attribution.utm_content || '(none)' });
-        if (allowedAtSubmit) track('generate_lead', { submission_status: 'success', lead_source: attribution.lead_source || 'website', lead_id: leadId, service_tag: data.get('service_tag'), qa: data.get('qa') === 'true', relay_status: relayStatus, relay_client_status: relayClientStatus, landing_page: attribution.landing_page, utm_source: attribution.utm_source || '(none)', utm_medium: attribution.utm_medium || '(none)', utm_campaign: attribution.utm_campaign || '(none)' });
+        if (allowedAtSubmit) track('generate_lead', { submission_status: 'success', lead_source: attribution.lead_source || 'website', lead_id: leadId, service_tag: data.get('service_tag'), qa: data.get('qa') === 'true', relay_status: relayStatus, relay_client_status: relayClientStatus, landing_page: attribution.landing_page, utm_source: attribution.utm_source || '(none)', utm_medium: attribution.utm_medium || '(none)', utm_campaign: attribution.utm_campaign || '(none)', utm_content: attribution.utm_content || '(none)' });
         try {
           if (allowedAtSubmit && analyticsReady && window.gtag) window.gtag('event', 'conversion', { site_id: 'siahaus', event_name: 'conversion', tracking_domain: window.location.hostname, page_path: window.location.pathname, send_to: ADS_CONVERSION, value: 1.0, currency: 'KRW' });
         } catch (_) {}
