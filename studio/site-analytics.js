@@ -312,6 +312,26 @@
     data.set('service_tag', 'media-facade');
   }
 
+  // Budget briefs have a one-way relay, not an authoritative CRM receipt.
+  // Derive the ledger lookup ID locally; never forward the email link reference.
+  async function budgetKitMarker() {
+    var timer;
+    try {
+      var ref = sessionStorage.getItem('kit.ref.v2');
+      var at = sessionStorage.getItem('kit.ref.at.v2');
+      var age = Date.now() - Number(at);
+      if (!/^[a-f0-9]{32}$/.test(ref) || !/^\d{13}$/.test(at) || age < 0 || age >= 30 * 60 * 1000) return '';
+      var digest = await Promise.race([
+        window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(ref)),
+        new Promise(function (resolve) { timer = setTimeout(function () { resolve(null); }, 500); })
+      ]);
+      if (!digest) return '';
+      var bytes = new Uint8Array(digest, 0, 16);
+      return 'kit:' + Array.from(bytes, function (n) { return n.toString(16).padStart(2, '0'); }).join('');
+    } catch (_) { return ''; }
+    finally { if (timer) clearTimeout(timer); }
+  }
+
   function init() {
     var consent = readConsent();
     var search = new URLSearchParams(window.location.search);
@@ -430,6 +450,13 @@
           var lookup = isBudget ? '미디어 파사드 예산 상담' : data.get('description');
           relayPayload.set('description', lookup + (data.get('callback_requested') === 'yes' ? '\n전화 상담 요청' : '') +
             '\n' + (isBudget ? '상담 내용과 연락처' : '전화번호') + ': Formspree 원문 확인 (Lead ID ' + leadId + ')');
+        }
+        if (isBudget && data.get('qa') !== 'true') {
+          var marker = await budgetKitMarker();
+          if (marker) {
+            relayPayload.set('description', relayPayload.get('description') + '\n자료 출처: ' + marker);
+            if (!relayPayload.get('utm_content')) relayPayload.set('utm_content', marker);
+          }
         }
         var relayStatus = 'failed';
         var relayClientStatus = 'failed';

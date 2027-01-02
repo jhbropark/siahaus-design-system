@@ -2,6 +2,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
+const {createHash, webcrypto} = require('node:crypto');
 const path = require('node:path');
 const fs = require('node:fs');
 const script = fs.readFileSync(path.join(__dirname, '../studio/site-analytics.js'), 'utf8');
@@ -16,25 +17,25 @@ function boot(opts = {}) {
   const consent = opts.consent ?? 'accepted';
   if (consent) localStorage.setItem(key,JSON.stringify({value:consent,version:opts.version || '2026-12-23'}));
   const element = () => ({addEventListener(k,fn){this[k]=fn},setAttribute(k,v){this[k]=v},remove(){}});
-  const submit = element(), note = element(), purpose = element();
+  const submit = element(), note = element(), purpose = element(), content = element();
   const buttons = ['accepted','declined'].map(value=>({...element(),getAttribute:()=>value}));
   const form = {...element(),id:opts.budget?'budget-consult':'',querySelector:s=>({
-    '#share-total':{checked:!!opts.attach}, '#share-label':{textContent:'27,800,000원 (부가세 10% 가산)'}, '.brief-note':note,'.brief-submit':submit,'[name="purpose"]':purpose})[s] || null,
+    '#share-total':{checked:!!opts.attach}, '#share-label':{textContent:'27,800,000원 (부가세 10% 가산)'}, '.brief-note':note,'.brief-submit':submit,'[name="purpose"]':purpose,'[name="utm_content"]':content})[s] || null,
     querySelectorAll:()=>[submit], reportValidity:()=>!opts.invalid};
   const document = {readyState:'complete',head:{appendChild:n=>{if(n.src)sdk.push(n.src)}},body:{appendChild(){}},title:'SIA',
     referrer:opts.ref || '',getElementById:()=>null,querySelector:s=>s==='.brief-form'?form:null,querySelectorAll:()=>[],
     createElement:()=>({...element(),querySelectorAll:()=>buttons})};
   const window = {location:new URL((opts.origin||'https://www.sia.haus')+(opts.path||'/')+(opts.query||'')),addEventListener:(k,f)=>{listeners[k]=f},
-    sessionStorage, setInterval:()=>1, clearInterval(){},gtag:(...args)=>tags.push(args)};
+    sessionStorage, crypto:opts.brokenCrypto ? {} : opts.slowCrypto ? {subtle:{digest:()=>new Promise(()=>{})}} : webcrypto, setInterval:()=>1, clearInterval(){},gtag:(...args)=>tags.push(args)};
   if(!opts.queue) window.oaiq=(...args)=>{if(opts.sdkError)throw Error('blocked');pixel.push(args)};
-  class Payload extends Map {constructor(){super([['email','private@example.invalid'],['description','PRIVATE BODY'],['qa',opts.qa?'true':'false']]);if(opts.callback)this.set('phone','010-0000-0000')}}
+  class Payload extends Map {constructor(){super([['email','private@example.invalid'],['description','PRIVATE BODY'],['qa',opts.qa?'true':'false']]);if(content.value)this.set('utm_content',content.value);if(opts.callback)this.set('phone','010-0000-0000')}}
   const fetch = async (url,{body}) => {
     if (!url.startsWith('https://formspree.io/')) throw Error('No network in tests');
     posted.push(body);
     if(opts.network) throw Error('offline');
     return {ok:!opts.httpError,json:async()=>{if(opts.badJson)throw Error('not JSON');return opts.receipt || {ok:true}}};
   };
-  vm.runInNewContext(script,{document,window,URL,URLSearchParams,localStorage,sessionStorage,fetch,FormData:Payload,navigator:{sendBeacon:(_,body)=>{relayed.push(body);return !opts.relayError}}});
+  vm.runInNewContext(script,{document,window,URL,URLSearchParams,TextEncoder,setTimeout,clearTimeout,localStorage,sessionStorage,fetch,FormData:Payload,navigator:{sendBeacon:(_,body)=>{relayed.push(body);return !opts.relayError}}});
   const send=()=>form.submit({preventDefault(){}});
   const measures=()=>pixel.filter(a=>a[0]==='measure');
   return {send,posted,relayed,measures,window,sdk,tags,pixel,note,submit,buttons,sessionStorage,
@@ -206,4 +207,43 @@ test('withdrawal clears campaign, attribution and flow markers',()=>{
 test('malformed cached attribution cannot prevent an actual page_view',()=>{
   const storage=store();storage.setItem('siahaus_attribution_v1','null');
   assertAd(boot({storage,query:adQuery,path:landing}),landing,'current');
+});
+
+const kitRef = '0123456789abcdef'.repeat(2);
+const kitMarker = 'kit:' + createHash('sha256').update(kitRef).digest('hex').slice(0,32);
+function kitBrief(opts={}) {
+  const storage = store();
+  storage.setItem('kit.ref.v2',opts.refValue ?? kitRef);
+  storage.setItem('kit.ref.at.v2',String(opts.at ?? Date.now()));
+  const read=storage.getItem;
+  if(opts.denied) storage.getItem=k=>{if(k.startsWith('kit.'))throw Error('blocked');return read(k)};
+  return boot({budget:true,path:'/project-budget',storage,...opts});
+}
+test('budget: only the accepted CRM relay contains the ledger lookup ID, including the callback path',async()=>{
+  for (const callback of [true,false]) {
+    const t=kitBrief({callback});await t.send();
+    assert.equal(t.relayed.length,1);
+    const relay=t.relayed[0];
+    assert.ok(relay.get('description').endsWith('자료 출처: '+kitMarker));
+    assert.equal(relay.get('utm_content'),kitMarker);
+    assert.equal(relay.get('lead_id'),t.posted[0].get('lead_id'));
+    assert.ok(!relay.toString().includes(kitRef));
+    const external=JSON.stringify([Object.fromEntries(t.posted[0]),t.tags,t.pixel,t.window.location.href]);
+    assert.ok(!external.includes(kitRef) && !external.includes(kitMarker));
+    assert.equal(t.note['data-state'],'success');
+  }
+});
+test('budget: ad creative survives the relay while the description carries a separate lookup ID',async()=>{
+  const t=kitBrief({query:adQuery});await t.send();
+  assert.equal(t.relayed[0].get('utm_content'),'sample_creative');
+  assert.ok(t.relayed[0].get('description').endsWith(kitMarker));
+  assert.equal(events(t,'brief_submit_success')[0].utm_content,'sample_creative');
+});
+test('budget: invalid, expired, inaccessible, QA and ordinary briefs send without a kit marker',async()=>{
+  for(const opts of [{refValue:kitRef.toUpperCase()},{at:Date.now()-1800000},{at:Date.now()+60000},{at:''},{denied:true},{brokenCrypto:true},{slowCrypto:true},{qa:true},{query:'?qa=1'},{budget:false}]) {
+    const t=kitBrief(opts);await t.send();
+    assert.equal(t.note['data-state'],'success');
+    assert.doesNotMatch(JSON.stringify([Object.fromEntries(t.relayed[0]),Object.fromEntries(t.posted[0]),t.tags,t.pixel]),/kit:|0123456789abcdef/i);
+  }
+  const failed=kitBrief({receipt:{ok:false}});await failed.send();assert.equal(failed.relayed.length,0);
 });
