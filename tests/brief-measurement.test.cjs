@@ -130,3 +130,80 @@ test('QA form and QA traffic never count as customer conversions',async()=>{
     assert.equal(t.measures().length,0);
   }
 });
+
+// A visitor can choose consent on the first internal page, not the ad page.
+const landing = '/services/media-facade/';
+const adQuery = '?utm_source=openai_ads&utm_medium=cpc&utm_campaign=siahaus_media_facade&utm_content=sample_creative';
+const origin = 'https://www.sia.haus';
+const adRef = origin + landing + adQuery;
+const events = (t,name) => t.tags.filter(a => a[0] === 'event' && a[1] === name).map(a => a[2]);
+const ga = t => t.tags.find(a => a[0] === 'config' && a[1] === 'G-FFGE099JDE')?.[2];
+function assertAd(t, current, context) {
+  assert.equal(ga(t).campaign_source,'openai_ads');
+  assert.equal(ga(t).campaign_medium,'cpc');
+  assert.equal(ga(t).campaign_name,'siahaus_media_facade');
+  assert.equal(ga(t).campaign_content,'sample_creative');
+  assert.equal(ga(t).send_page_view,false);
+  assert.deepEqual(events(t,'page_view').map(x=>x.page_location), [origin+current]);
+  const hits = events(t,'campaign_landing');
+  assert.equal(hits.length,1);
+  assert.equal(hits[0].landing_path,landing);
+  assert.equal(hits[0].campaign_context,context);
+  assert.equal(hits[0].lead_source,'openai_ads');
+  assert.equal(events(t,'generate_lead').length,0);
+  assert.doesNotMatch(JSON.stringify(t.tags),/SENSITIVE|USER_ID|oppref=|utm_source=/);
+}
+test('direct campaign: explicit config and one actual view, not a conversion',()=>{
+  const t=boot({path:landing,query:adQuery+'&oppref=USER_ID&note=SENSITIVE#private'});
+  assertAd(t,landing,'current');
+});
+for(const page of ['/project-budget','/','/projects/example/']) test('first opt-in one hop later: '+page,()=>{
+  const t=boot({consent:'',path:page,query:'?service_tag=media-facade',ref:adRef+'&oppref=USER_ID&note=SENSITIVE'});
+  assert.equal(t.tags.length,0);assert.equal(t.sdk.length,0);
+  for(const k of ['siahaus-flow-id-v2','siahaus_attribution_v1','siahaus_campaign_landing_v2']) assert.equal(t.sessionStorage.getItem(k),null);
+  t.buttons[0].click();assertAd(t,page,'previous_page');
+  const saved=JSON.parse(t.sessionStorage.getItem('siahaus_attribution_v1'));
+  assert.equal(saved.landing_page,landing);assert.equal(saved.utm_campaign,'siahaus_media_facade');
+  assert.doesNotMatch(JSON.stringify(saved),/USER_ID|SENSITIVE|oppref/);
+});
+test('no referrer inference for other sites, routes, partial, QA, conflicting or ambiguous tags',()=>{
+  for(const ref of ['', 'not a URL',adRef.replace('www.sia.haus','www.sia.haus.example.org'),adRef.replace('https:','http:'),adRef.replace(landing,'/'),adRef.replace('openai_ads','email'),adRef.replace('cpc','referral'),adRef.replace('siahaus_media_facade','other'),adRef.replace('&utm_content=sample_creative',''),adRef.replace('sample_creative','a%40b.com'),adRef+'&qa=1',adRef+'&utm_source=other',origin+landing+'?oppref=USER_ID']) {
+    const t=boot({ref,consent:''});t.buttons[0].click();
+    assert.equal(ga(t).campaign_source,undefined,ref);assert.equal(events(t,'campaign_landing').length,0,ref);
+  }
+});
+test('current source, partial UTM, or click identifier always blocks previous campaign fallback',()=>{
+  for(const query of ['?utm_source=email','?utm_medium=other','?gclid=USER_ID','?oppref=USER_ID']) {
+    const t=boot({query,ref:adRef,consent:''});t.buttons[0].click();
+    assert.notEqual(ga(t).campaign_source,'openai_ads');assert.equal(ga(t).campaign_name,undefined);
+  }
+});
+test('stored opt-in does not replay an internal referral or reset session acquisition',()=>{
+  const t=boot({ref:adRef});assert.equal(ga(t).campaign_name,undefined);assert.equal(events(t,'campaign_landing').length,0);
+});
+test('decline and QA never start measurement or persist attribution',()=>{
+  for(const opts of [{consent:'declined'},{query:'?qa=1'},{query:'?utm_source=test_fixture'},{consent:''}]) {
+    const t=boot({...opts,ref:adRef});if(opts.consent==='')t.buttons[1].click();
+    assert.equal(t.tags.length,0);assert.equal(t.sdk.length,0);
+    assert.equal(t.sessionStorage.getItem('siahaus_attribution_v1'),null);
+    assert.equal(t.sessionStorage.getItem('siahaus-flow-id-v2'),null);
+  }
+});
+test('unavailable storage does not swallow a consented landing',()=>{
+  const unavailable=()=>{throw Error('restricted')};
+  const t=boot({storage:{getItem:unavailable,setItem:unavailable,removeItem:unavailable},query:adQuery,path:landing});
+  assertAd(t,landing,'current');
+});
+test('another campaign in the same tab is not silently deduplicated',()=>{
+  const storage=store();boot({storage,path:landing,query:'?utm_source=other'});
+  assertAd(boot({storage,path:landing,query:adQuery}),landing,'current');
+  assert.equal(events(boot({storage,path:landing,query:adQuery}),'campaign_landing').length,0);
+});
+test('withdrawal clears campaign, attribution and flow markers',()=>{
+  const t=boot({query:adQuery,path:landing});t.revoke();
+  for(const k of ['siahaus_attribution_v1','siahaus-flow-id-v2','siahaus_campaign_landing_v2','siahaus_tracking_health_ping_v1']) assert.equal(t.sessionStorage.getItem(k),null);
+});
+test('malformed cached attribution cannot prevent an actual page_view',()=>{
+  const storage=store();storage.setItem('siahaus_attribution_v1','null');
+  assertAd(boot({storage,query:adQuery,path:landing}),landing,'current');
+});

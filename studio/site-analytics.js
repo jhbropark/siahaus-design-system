@@ -17,26 +17,54 @@
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
   var analyticsReady = false;
   var TRACKER_VERSION = 'siahaus-tracker-v2';
-  var FLOW_ID = (function () { try { var k = 'siahaus-flow-id-v2', v = sessionStorage.getItem(k); if (v) return v; v = 'sia_flow_' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem(k, v); return v; } catch (_) { return 'sia_flow_' + Date.now().toString(36); } })();
+  var FLOW_ID;
+  var LANDING_KEY = 'siahaus_campaign_landing_v2';
+  function consentedFlowId() {
+    var key = 'siahaus-flow-id-v2';
+    var value;
+    try { value = sessionStorage.getItem(key); } catch (_) {}
+    if (value) return value;
+    value = 'sia_flow_' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    try { sessionStorage.setItem(key, value); } catch (_) {}
+    return value;
+  }
 
   function cleanPageUrl() { return window.location.pathname || '/'; }
   // GA4 needs the host. Keep CRM page_url and landing_page path-only.
   function analyticsPageUrl() { return window.location.origin + cleanPageUrl(); }
   function cleanReferrer() { try { var ref = document.referrer ? new URL(document.referrer) : null; return ref ? ref.origin : ''; } catch (_) { return ''; } }
-  function readSafeCampaign() {
+  function readSafeCampaign(params) {
     var result = {};
-    var params = new URLSearchParams(window.location.search);
     UTM_KEYS.forEach(function (key) { var value = (params.get(key) || '').trim(); if (value && /^[a-zA-Z0-9_.-]{1,80}$/.test(value)) result[key] = value; });
     return result;
   }
-  function trackCampaignLanding() {
-    if (!analyticsReady || !window.gtag) return;
+  // Resolve only after opt-in. Do not decorate links or store anything before it.
+  function campaignEntry(firstOptIn) {
+    var current = new URLSearchParams(window.location.search);
+    var entry = { tags: readSafeCampaign(current), path: cleanPageUrl(), context: 'current' };
+    if (!firstOptIn || !document.referrer ||
+        Array.from(current.keys()).some(function (key) { return /^(utm_|oppref$|gclid$|dclid$|fbclid$|msclkid$|wbraid$|gbraid$)/i.test(key); })) return entry;
     try {
-      var campaign = readSafeCampaign();
-      if (!Object.keys(campaign).length || sessionStorage.getItem('siahaus_campaign_landing_v1')) return;
-      sessionStorage.setItem('siahaus_campaign_landing_v1', '1');
-      track('campaign_landing', Object.assign(campaign, { landing_path: window.location.pathname }));
-    } catch (_) {}
+      var ref = new URL(document.referrer);
+      var params = ref.searchParams;
+      if (ref.origin !== window.location.origin || !/^\/services\/media-facade\/?$/.test(ref.pathname) ||
+          params.has('qa') || UTM_KEYS.some(function (key) { return params.getAll(key).length > 1; })) return entry;
+      var tags = readSafeCampaign(params);
+      if (tags.utm_source === 'openai_ads' && tags.utm_medium === 'cpc' && tags.utm_campaign === 'siahaus_media_facade' && tags.utm_content) {
+        return { tags: tags, path: ref.pathname, context: 'previous_page' };
+      }
+    } catch (_) { /* Missing or invalid referrer is not advertising evidence. */ }
+    return entry;
+  }
+
+  function trackCampaignLanding(entry) {
+    if (!analyticsReady || !window.gtag || !Object.keys(entry.tags).length) return;
+    var marker = JSON.stringify([entry.path, entry.tags]);
+    try {
+      if (sessionStorage.getItem(LANDING_KEY) === marker) return;
+      sessionStorage.setItem(LANDING_KEY, marker);
+    } catch (_) { /* Storage is optional; loadAnalytics runs once per document. */ }
+    track('campaign_landing', Object.assign({}, entry.tags, { landing_path: entry.path, campaign_context: entry.context }));
   }
 
   function readConsent() {
@@ -52,8 +80,7 @@
   }
 
   // Attribution uses only a service label, never a click id or a prompt URL.
-  function getSource() {
-    var utm = readSafeCampaign();
+  function getSource(utm) {
     var ref = '';
     try { ref = new URL(document.referrer).hostname.toLowerCase(); } catch (_) {}
     var labels = { 'chatgpt.com': 'chatgpt', 'chat.openai.com': 'chatgpt', 'chatgpt': 'chatgpt',
@@ -105,21 +132,27 @@
     analyticsReady = false;
     pixelReady = false;
     try { if (window.oaiq) window.oaiq('consent', false); } catch (_) {}
-    try { sessionStorage.removeItem(ATTRIBUTION_KEY); } catch (_) {}
+    attribution = {};
+    FLOW_ID = undefined;
+    try {
+      [ATTRIBUTION_KEY, 'siahaus-flow-id-v2', LANDING_KEY, 'siahaus_tracking_health_ping_v1'].forEach(function (key) { sessionStorage.removeItem(key); });
+    } catch (_) {}
     window['ga-disable-' + MEASUREMENT_ID] = true;
     window['ga-disable-' + ADS_ID] = true;
   }
 
-  function loadAnalytics() {
+  function loadAnalytics(firstOptIn) {
     if (analyticsReady || window.location.protocol !== 'https:' || !/^(www\.)?sia\.haus$/.test(window.location.hostname)) return;
     analyticsReady = true;
-    attribution = readAttribution();
+    FLOW_ID = consentedFlowId();
+    var entry = campaignEntry(firstOptIn);
+    attribution = readAttribution(entry);
     startPixel();
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
     var gaOptions = { send_page_view: false, page_title: document.title, page_location: analyticsPageUrl(), page_referrer: cleanReferrer(), tracking_domain: window.location.hostname };
-    var utm = readSafeCampaign();
+    var utm = entry.tags;
     if (utm.utm_source) {
       gaOptions.campaign_source = utm.utm_source;
       if (utm.utm_medium) gaOptions.campaign_medium = utm.utm_medium;
@@ -133,7 +166,7 @@
     gaScript.async = true;
     gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + MEASUREMENT_ID;
     document.head.appendChild(gaScript);
-    trackCampaignLanding();
+    trackCampaignLanding(entry);
     try {
       if (!sessionStorage.getItem('siahaus_tracking_health_ping_v1')) {
         window.gtag('event', 'tracking_health_ping', {
@@ -158,10 +191,11 @@
     banner.querySelectorAll('[data-consent]').forEach(function (button) {
       button.addEventListener('click', function () {
         var value = button.getAttribute('data-consent');
+        var firstOptIn = readConsent() === '';
         saveConsent(value);
         banner.remove();
         if (value === 'accepted') {
-          loadAnalytics();
+          loadAnalytics(firstOptIn);
           populateAttribution();
         } else {
           revokeMeasurement();
@@ -172,23 +206,23 @@
     document.body.appendChild(banner);
   }
 
-  function readAttribution() {
+  function readAttribution(entry) {
     var now = new Date().toISOString();
     var saved = {};
     try { saved = JSON.parse(sessionStorage.getItem(ATTRIBUTION_KEY) || '{}'); } catch (_) {}
-    var source = getSource();
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
+    var source = getSource(entry.tags);
     if (source) {
       UTM_KEYS.forEach(function (key) { delete saved[key]; });
       Object.assign(saved, source);
     }
     if (!saved.first_seen_at) saved.first_seen_at = now;
-    if (!saved.landing_page) saved.landing_page = cleanPageUrl();
+    if (!saved.landing_page || entry.tags.utm_source) saved.landing_page = entry.path;
     if (!saved.referrer) saved.referrer = cleanReferrer();
     saved.last_seen_at = now;
-    var params = new URLSearchParams(window.location.search);
     var serviceTag = serviceTagForPage();
     if (!saved.service_tag || serviceTag !== 'general_inquiry') saved.service_tag = serviceTag;
-    UTM_KEYS.forEach(function (key) { var value = params.get(key); if (value && /^[a-zA-Z0-9_.-]{1,80}$/.test(value)) saved[key] = value; });
+    Object.assign(saved, entry.tags);
     try { sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(saved)); } catch (_) {}
     return saved;
   }
@@ -283,11 +317,10 @@
     var search = new URLSearchParams(window.location.search);
     var skipMeasurement = search.has('qa') || /^(qa|test)(_|$)/i.test(search.get('utm_source') || '');
     var settings = document.getElementById('measurement-settings');
-    if (settings) settings.addEventListener('click', showConsentBanner);
+    if (settings && !skipMeasurement) settings.addEventListener('click', showConsentBanner);
     window.addEventListener('storage', function (event) {
       if ((event.key === CONSENT_KEY || !event.key) && readConsent() !== 'accepted') {
         revokeMeasurement();
-        attribution = {};
         populateAttribution();
       }
     });
