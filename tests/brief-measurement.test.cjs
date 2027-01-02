@@ -17,13 +17,13 @@ function boot(opts = {}) {
   const consent = opts.consent ?? 'accepted';
   if (consent) localStorage.setItem(key,JSON.stringify({value:consent,version:opts.version || '2026-12-23'}));
   const element = () => ({addEventListener(k,fn){this[k]=fn},setAttribute(k,v){this[k]=v},remove(){}});
-  const submit = element(), note = element(), purpose = element(), content = element();
+  const submit = element(), note = element(), purpose = element(), content = element(), settings = element();
   const buttons = ['accepted','declined'].map(value=>({...element(),getAttribute:()=>value}));
   const form = {...element(),id:opts.budget?'budget-consult':'',querySelector:s=>({
     '#share-total':{checked:!!opts.attach}, '#share-label':{textContent:'27,800,000원 (부가세 10% 가산)'}, '.brief-note':note,'.brief-submit':submit,'[name="purpose"]':purpose,'[name="utm_content"]':content})[s] || null,
     querySelectorAll:()=>[submit], reportValidity:()=>!opts.invalid};
   const document = {readyState:'complete',head:{appendChild:n=>{if(n.src)sdk.push(n.src)}},body:{appendChild(){}},title:'SIA',
-    referrer:opts.ref || '',getElementById:()=>null,querySelector:s=>s==='.brief-form'?form:null,querySelectorAll:()=>[],
+    referrer:opts.ref || '',getElementById:id=>id==='measurement-settings' && opts.settings ? settings : null,querySelector:s=>s==='.brief-form'?form:null,querySelectorAll:()=>[],
     createElement:()=>({...element(),querySelectorAll:()=>buttons})};
   const window = {location:new URL((opts.origin||'https://www.sia.haus')+(opts.path||'/')+(opts.query||'')),addEventListener:(k,f)=>{listeners[k]=f},
     sessionStorage, crypto:opts.brokenCrypto ? {} : opts.slowCrypto ? {subtle:{digest:()=>new Promise(()=>{})}} : webcrypto, setInterval:()=>1, clearInterval(){},gtag:(...args)=>tags.push(args)};
@@ -38,7 +38,7 @@ function boot(opts = {}) {
   vm.runInNewContext(script,{document,window,URL,URLSearchParams,TextEncoder,setTimeout,clearTimeout,localStorage,sessionStorage,fetch,FormData:Payload,navigator:{sendBeacon:(_,body)=>{relayed.push(body);return !opts.relayError}}});
   const send=()=>form.submit({preventDefault(){}});
   const measures=()=>pixel.filter(a=>a[0]==='measure');
-  return {send,posted,relayed,measures,window,sdk,tags,pixel,note,submit,buttons,sessionStorage,
+  return {send,posted,relayed,measures,window,sdk,tags,pixel,note,submit,buttons,settings,sessionStorage,
     revoke:()=>{localStorage.removeItem(key);listeners.storage({key})}};
 }
 test('accepted receipt: one event, no customer fields, even when relay fails',async()=>{
@@ -247,3 +247,34 @@ test('budget: invalid, expired, inaccessible, QA and ordinary briefs send withou
   }
   const failed=kitBrief({receipt:{ok:false}});await failed.send();assert.equal(failed.relayed.length,0);
 });
+
+// Attribution repairs must not expand collection before consent.
+test('lead success events carry the same complete campaign including the ad creative',async()=>{
+  const t=boot({query:adQuery,path:landing});await t.send();
+    const receipt=events(t,'brief_submit_success')[0],lead=events(t,'generate_lead')[0];
+      for(const name of ['utm_source','utm_medium','utm_campaign','utm_content']) assert.equal(lead[name],receipt[name],name);
+        assert.equal(lead.utm_content,'sample_creative');
+          assert.equal(t.relayed[0].get('utm_content'),'sample_creative');
+          });
+          test('withdrawal disables tags, and explicit re-consent restores both disable flags',async()=>{
+            const t=boot({query:adQuery,path:landing,settings:true});t.revoke();
+              for(const id of ['G-FFGE099JDE','AW-18499844443']) assert.equal(t.window['ga-disable-'+id],true);
+                t.settings.click();t.buttons[0].click();
+                  for(const id of ['G-FFGE099JDE','AW-18499844443']) assert.equal(t.window['ga-disable-'+id],false);
+                    await t.send();assert.equal(events(t,'generate_lead').length,1);assert.equal(t.measures().length,1);
+                    });
+                    test('first consent after multiple unconsented pages never reconstructs a missing ad history',async()=>{
+                      const storage=store();const first=boot({consent:'',path:landing,query:adQuery,storage});
+                        const middle=boot({consent:'',path:'/projects/example/',ref:adRef,storage});
+                          const last=boot({consent:'',path:'/',ref:origin+'/projects/example/',storage});
+                            for(const t of [first,middle,last]) assert.equal(t.tags.length,0);
+                              assert.equal(storage.getItem('siahaus_attribution_v1'),null);
+                                last.buttons[0].click();assert.equal(ga(last).campaign_source,undefined);
+                                  assert.equal(events(last,'campaign_landing').length,0);
+                                    await last.send();assert.equal(last.posted[0].get('lead_source'),'website');
+                                    });
+                                    test('consent after a previous decline never restores the earlier ad referral',()=>{
+                                      const t=boot({consent:'declined',ref:adRef,settings:true});t.settings.click();t.buttons[0].click();
+                                        assert.equal(ga(t).campaign_source,undefined);assert.equal(events(t,'campaign_landing').length,0);
+                                        });
+                                        
